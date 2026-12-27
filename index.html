@@ -120,11 +120,11 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <div id="stock"></div></section>
 <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
 <div class="sel"><select id="per" aria-label="기간 고르기"></select><select id="kind" aria-label="종류 고르기"></select><select id="dir" aria-label="호재·악재 고르기"></select></div>
-<details class="rule"><summary>호재·악재와 중요도는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px"><b>호재</b>는 그 소식이 회사 사업에 도움이 되는 것, <b>악재</b>는 부담이 되는 것입니다.<br><b>강한호재</b>는 호재 가운데 회사 발표나 공시로 확인됐고, 이미 시행됐거나 본계약을 맺었으며, 확정된 금액이 1000억원 이상인 것입니다.<br><b>엇갈림</b>은 좋은 점과 나쁜 점이 함께 있는 것, <b>기대만</b>은 확인된 계약 없이 기대로 움직인 것입니다.<br><b>중요도</b>는 알림표에 적힌 내용으로 점수를 매깁니다. 근거가 확인이면 2점, 보도면 1점, 기대나 테마면 0점입니다. 이미 시행·진행 중이면 1점, 금액이나 비율 숫자가 있으면 1점, 결정일이 2주 안이면 2점을 더합니다. 3점 이상이 상, 2점이 중, 나머지가 하입니다.<br><b>날짜</b>는 출처 기사가 나온 날이나 알림표에 적힌 날 중 늦은 쪽입니다. 3개월이 넘으면 아래로 접어 둡니다. 당일은 오늘, 3일과 일주일은 오늘부터 거꾸로 센 날수입니다.<br>호재·악재와 중요도는 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<details class="rule"><summary>호재·악재와 중요도는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px"><b>호재</b>는 그 소식이 회사 사업에 도움이 되는 것, <b>악재</b>는 부담이 되는 것입니다.<br><b>강한호재</b>는 호재 가운데 회사 발표나 공시로 확인됐고, 이미 시행됐거나 본계약을 맺었으며, 확정된 금액이 1000억원 이상인 것입니다.<br><b>엇갈림</b>은 좋은 점과 나쁜 점이 함께 있는 것, <b>기대만</b>은 확인된 계약 없이 기대로 움직인 것입니다.<br><b>중요도</b>는 알림표에 적힌 내용으로 점수를 매깁니다. 근거가 확인이면 2점, 보도면 1점, 기대나 테마면 0점입니다. 이미 시행·진행 중이면 1점, 금액이나 비율 숫자가 있으면 1점, 결정일이 2주 안이면 2점을 더합니다. 3점 이상이 상, 2점이 중, 나머지가 하입니다.<br><b>날짜</b>는 출처 기사가 나온 날이나 알림표에 적힌 날 중 늦은 쪽입니다. 최근 2주 안에 나온 소식과 2주 안에 결정일이 있는 소식만 보여 드립니다. 나머지는 알림표에 남아 있습니다. 당일은 오늘, 3일과 일주일은 오늘부터 거꾸로 센 날수입니다.<br>호재·악재와 중요도는 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="talk"></div></section>
 <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
 <div class="sel"><select id="dper" aria-label="기간 고르기"></select><select id="dkind" aria-label="종류 고르기"></select><select id="ddir" aria-label="호재·악재 고르기"></select></div>
-<details class="rule"><summary>효력과 계약 단계는 이런 뜻입니다</summary><p class="sub" style="padding-bottom:12px"><b>효력 있음</b>은 본계약이나 기본·예약계약 가운데 알림표에 끝났거나 줄었다고 적힌 것이 없고, 적어 둔 기간도 지나지 않은 계약입니다. 양해각서는 확정 전이라 넣지 않습니다.<br><b>본계약</b>은 정식으로 맺은 계약입니다.<br><b>기본·예약계약</b>은 큰 틀이나 물량을 먼저 잡아 둔 것으로, 실제 주문은 따로 나옵니다.<br><b>양해각서</b>는 협력하자는 약속이며 아직 확정된 매출이 아닙니다.<br><b>축소·종료</b>는 계약이 줄었거나 끝난 것입니다.<br><b>이행 불확실</b>은 상대 회사의 파산 절차 등으로 계약대로 될지 알 수 없는 것입니다.<br>강한호재 계약은 효력이 있으면 맺은 때와 상관없이 맨 위에 새것부터 5건을 보여 드리고 나머지는 접어 둡니다. 그다음 최근 6개월 안에 맺거나 바뀐 계약을 보여 드리고, 그 전 것은 아래로 접어 둡니다. 접힌 계약도 끝났다는 소식이 없으면 이어지는 계약으로 봅니다.<br><b>호재</b>는 그 계약이 국내 회사 사업에 도움이 되는 것, <b>악재</b>는 부담이 되는 것입니다. <b>강한호재</b>는 확인된 본계약이고 확정된 금액이 1000억원 이상인 것입니다. 조건을 채워야 받는 기술료와 해마다 새로 정하는 물량은 빼고 봅니다.<br>호재·악재는 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<details class="rule"><summary>효력과 계약 단계는 이런 뜻입니다</summary><p class="sub" style="padding-bottom:12px"><b>효력 있음</b>은 본계약이나 기본·예약계약 가운데 알림표에 끝났거나 줄었다고 적힌 것이 없고, 적어 둔 기간도 지나지 않은 계약입니다. 양해각서는 확정 전이라 넣지 않습니다.<br><b>본계약</b>은 정식으로 맺은 계약입니다.<br><b>기본·예약계약</b>은 큰 틀이나 물량을 먼저 잡아 둔 것으로, 실제 주문은 따로 나옵니다.<br><b>양해각서</b>는 협력하자는 약속이며 아직 확정된 매출이 아닙니다.<br><b>축소·종료</b>는 계약이 줄었거나 끝난 것입니다.<br><b>이행 불확실</b>은 상대 회사의 파산 절차 등으로 계약대로 될지 알 수 없는 것입니다.<br>최근 2주 안에 맺거나 바뀐 계약과 2주 안에 결정일이 있는 계약만 보여 드립니다. 강한호재를 금액이 큰 순서로 맨 위에 둡니다. 나머지는 알림표에 남아 있습니다.<br><b>호재</b>는 그 계약이 국내 회사 사업에 도움이 되는 것, <b>악재</b>는 부담이 되는 것입니다. <b>강한호재</b>는 확인된 본계약이고 확정된 금액이 1000억원 이상인 것입니다. 조건을 채워야 받는 기술료와 해마다 새로 정하는 물량은 빼고 봅니다.<br>호재·악재는 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="deal"></div></section>
 </main>
 <footer>
@@ -152,9 +152,9 @@ const score=r=>(/^확인/.test(r[7])?2:/^보도/.test(r[7])?1:0)+(ACTIVE.test(r[
 const level=n=>n>=3?'상':n===2?'중':'하';
 const badge=n=>`<span class="lv" data-l="${level(n)}">중요도 ${level(n)}</span>`;
 const when=s=>{const m=/^(\d{4})-(\d\d)(?:-(\d\d))?$/.exec(s||'');return m?`${m[1]}년 ${+m[2]}월${m[3]?` ${+m[3]}일`:''}`:s?s.replace(/^(\d{4}) /,'$1년 '):'날짜 확인 안 됨'};
-// 오래된 것 나누기: 정책·발언 3개월, 계약 6개월
+// 보여 주는 범위: 최근 2주 소식과 2주 안에 결정일이 있는 것. 나머지는 화면에서만 숨기고 알림표에는 남는다
+const SPAN=14;
 const today=()=>new Date(last||Date.now()).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
-const ago=n=>{const d=new Date(today()+'T00:00Z');d.setUTCMonth(d.getUTCMonth()-n);return d.toISOString().slice(0,10)};
 const ymd=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}${d?'-'+String(d).padStart(2,'0'):''}`;
 const newest=a=>a.filter(x=>x&&x<=today()).sort().pop()||'';
 const urlDay=u=>{const m=/(?:^|\D)(20\d\d)[\/-]?(0[1-9]|1[0-2])[\/-]?(0[1-9]|[12]\d|3[01])/.exec(u||'');return m?ymd(m[1],m[2],m[3]):''};
@@ -167,14 +167,16 @@ const nextDay=r=>{const by=newsDay(r)||added(r[11]),a=[],t=(r[8]+' '+r[9]).repla
   for(const m of t.matchAll(/(\d{1,2})월 (\d{1,2})일/g))a.push([-1,0,1].map(k=>ymd(+by.slice(0,4)+k,m[1],m[2])).sort((x,y)=>Math.abs(Date.parse(x)-Date.parse(by))-Math.abs(Date.parse(y)-Date.parse(by)))[0]);
   return a.filter(x=>x.length===7?x>=today().slice(0,7):x>=today()).sort()[0]||''};
 const left=d=>d.length===10?Math.round((Date.parse(d)-Date.parse(today()))/864e5):null;
-const soon=r=>{const n=left(nextDay(r));return n!==null&&n<=14};
-const stale=r=>{const d=newsDay(r);return !!d&&d<ago(3)};
+const near=d=>{const n=d?left(d):null;return n!==null&&n>=0&&n<=SPAN};
+const soon=r=>near(nextDay(r));
 const newsAt=d=>d?when(d)+' 소식':'날짜 확인 안 됨';
 const dealDay=r=>newest([/^\d{4}-/.test(r[5]||'')?r[5]:/^\d{4} 상반기/.test(r[5]||'')?r[5].slice(0,4)+'-06':/^\d{4} 하반기/.test(r[5]||'')?r[5].slice(0,4)+'-12':'',...textDays(r[3])])||(r[5]?'':urlDay(r[12]));
 const back=n=>new Date(Date.parse(today()+'T00:00Z')-n*864e5).toISOString().slice(0,10);
 const within=(d,p)=>p===''||!!d&&d>=back(+p);
 const fresher=d=>{const n=[[0,'당일'],[3,'3일 이내'],[7,'일주일 이내']].find(x=>within(d,x[0]));return n?` <span class="new">${n[1]}</span>`:''};
 const fill=(id,now,os)=>{$(id).innerHTML=os.map(([v,t])=>`<option value="${v}"${v===now?' selected':''}>${t}</option>`).join('');$(id).classList.toggle('on',now!=='')};
+// 금액 칸에서 처음 나오는 원화 금액을 억원으로. 없으면 0
+const won=t=>{const m=/(?:([\d.]+)조)?(?:([\d.]+)억)?(?=원)/g;for(const x of String(t||'').replace(/,/g,'').matchAll(m))if(x[1]||x[2])return (+x[1]||0)*1e4+(+x[2]||0);return 0};
 // 효력: 본계약·기본계약이고, 적어 둔 기간(○○년까지, ~○○년)이 지나지 않은 것
 const live=r=>{const m=/(20\d\d)년까지|~(20\d\d)년/.exec(r[3]);return /^(본계약|기본)/.test(r[6])&&!(m&&(m[1]||m[2])<today().slice(0,4))};
 // 계약의 다음 날짜: '볼 소식'에 해까지 적힌 날짜 중 오늘 이후 가장 가까운 것
@@ -263,7 +265,7 @@ const usWay=l=>{const c=num(l[8]);return !c||kindOf(l)||!(isTheme(l)?Math.abs(c)
 const RULE=`<details class="rule" style="margin-top:22px"><summary>국내 종목과 호재·악재는 이렇게 나눕니다</summary><p class="sub" style="padding-bottom:12px"><b>국내</b>(미장 종목 탭에서는 아무 표시 없음)는 사업 연결이 보도나 공시로 확인된 종목입니다.<br><b>사업 연결만 확인</b>은 납품·계약·투자는 확인되지만 주가가 미국을 뚜렷하게 따라 움직이지 않은 종목입니다.<br><b>같은 테마</b>는 납품이나 계약 없이 국내에서 같은 테마나 업종으로 묶이는 종목입니다.<br><b>호재</b>는 이어진 미국 쪽이 오른 것, <b>악재</b>는 내린 것입니다. 미국 종목은 평소 하루 움직임 이상, 테마는 대표 종목 평균, 업종은 묶음 상품(ETF)이 1% 이상 움직인 날에만 붙입니다. 경쟁 관계는 엇갈림이며, 사업 연결만 확인과 같은 테마에는 붙이지 않습니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>`;
 // 단추를 누르면 열리는 설명: 이 화면의 연결을 먼저, 그 종목의 다른 연결과 정책·발언은 이름만
 const popFor=ns=>{const ls=ns.map(n=>D[2][n]), l0=ls[0], rest=D[2].slice(1).filter(l=>l[2]===l0[2]&&!ls.includes(l)&&!/약해짐/.test(l[5]));
-  const po=D[3].slice(1).filter(r=>r[3]===l0[2]&&!(r[0]==='발언'&&stale(r)));
+  const po=D[3].slice(1).filter(r=>r[3]===l0[2]&&(within(newsDay(r),SPAN)||soon(r)));
   return `<div class="r"><strong>${esc(l0[3])}</strong>${l0[11]?`<span class="sub">${esc(l0[11])}원</span>`:''}${pct(l0[12])}</div>`
    +ls.map(l=>`<div><p><b>${esc(usName(l))}</b> ${usWay(l)?way(usWay(l)):''}</p><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`).join('')
    +(rest.length?`<div class="sub">다른 연결: ${esc([...new Set(rest.map(usName))].join(', '))}</div>`:'')
@@ -276,9 +278,11 @@ const pick=e=>{const b=e.target.closest('.nm');if(!b||!D)return;
 let dir='',per='';
 function drawTalk(){
   const best=g=>Math.max(...g.map(score));
-  const any=D[3].slice(1).filter(r=>r[2]&&(!kind||r[0]===kind||kind===level(score(r)))), some=any.filter(r=>within(newsDay(r),per));
-  const cnt=l=>group(l,r=>r[1]+'|'+r[2]).length;
-  fill('per',per,[['','기간 전체'],...[['0','당일'],['3','3일'],['7','일주일']].map(([v,t])=>[v,`${t} ${cnt(any.filter(r=>within(newsDay(r),v)))}건`])]);
+  // 같은 소식은 한 묶음으로 보고, 묶음 안에 하나라도 새 소식이나 가까운 결정일이 있으면 보인다. 기간을 고르면 그 기간의 소식만 보인다
+  const news=(g,p)=>g.some(r=>within(newsDay(r),p)), shown=(g,p)=>p===''?news(g,SPAN)||g.some(soon):news(g,p);
+  const pool=group(D[3].slice(1).filter(r=>r[2]),r=>r[1]+'|'+r[2]).filter(g=>shown(g,''));
+  const any=pool.flat().filter(r=>!kind||r[0]===kind||kind===level(score(r))), by=p=>group(any,r=>r[1]+'|'+r[2]).filter(g=>shown(g,p)), some=by(per).flat();
+  fill('per',per,[['','최근 2주'],...[['0','당일'],['3','3일'],['7','일주일']].map(([v,t])=>[v,`${t} ${by(v).length}건`])]);
   fill('kind',kind,[['','종류 전체'],['정책','정책'],['발언','발언'],['상','중요도 상']]);
   fill('dir',dir,[['','호재·악재'],...WAYS.map(([w])=>[w,`${w} ${some.filter(r=>r[5]===w).length}개`])]);
   const sides=g=>WAYS.map(([w])=>[w,g.filter(r=>r[5]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(r=>esc(r[4])).join(', '))).join('');
@@ -288,26 +292,30 @@ function drawTalk(){
   const now=g=>{const r=g[0],many=new Set(g.map(x=>x[8])).size>1,n=g.map(x=>[nextDay(x),x]).filter(x=>x[0]).sort((a,b)=>a[0].localeCompare(b[0]))[0],k=n&&left(n[0]);
     return `<p class="now">지금${many?`(${esc(r[4])})`:''}: ${esc(r[8].replace(/ ?\([^()]*기준\)/,''))}</p>`+(n?`<p class="now"><b>다음 날짜: ${esc(when(n[0]).replace(today().slice(0,4)+'년 ',''))}${k===null?'':k?` (${k}일 뒤)`:' (오늘)'}</b></p>`:'')};
   const item=g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])} · ${esc(newsAt(day(g)))}${fresher(day(g))}</p>${now(g)}${sides(g)}</summary><div class="in">${g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span><p class="sub" style="margin-top:6px">${esc(newsAt(newsDay(r)))}<br>지금: ${esc(r[8])}<br>볼 소식: ${esc(r[9])}</p>${link(r[10])}</div>`).join('')}</div></details>`;
-  const cut=ago(3), fresh=gs.filter(g=>day(g)>=cut), old=gs.filter(g=>day(g)&&day(g)<cut), none=!fresh.length;
-  $('talk').innerHTML=gs.length?`<p class="sub" style="margin:10px 0 0">${none?'최근 3개월 안에 나온 소식이 없습니다.':`${per===''?'최근 3개월':per==='0'?'오늘 나온':per==='3'?'최근 3일':'최근 일주일'} 소식 ${fresh.length}건, 새 소식부터`}</p>`+fresh.map(item).join('')
-    +fold('날짜를 확인하지 못한 소식',gs.filter(g=>!day(g)),item,none)
-    +fold('3개월 넘은 정책 (아직 적용될 수 있음)',old.filter(g=>g[0][0]!=='발언'),item,none)
-    +fold('3개월 넘은 발언',old.filter(g=>g[0][0]==='발언'),item,none):`<p style="padding:20px 0">${per==='0'?'오늘 날짜로 적힌 소식이 없습니다.':'고르신 조건에 맞는 소식이 없습니다.'}</p>`;
+  // 결정일이 2주 안인 것을 가까운 순으로 먼저, 그다음 새 소식부터
+  const dueAt=g=>g.filter(soon).map(nextDay).sort()[0]||'', due=per===''?gs.filter(dueAt).sort((a,b)=>dueAt(a).localeCompare(dueAt(b))):[], rest=gs.filter(g=>!due.includes(g));
+  $('talk').innerHTML=(due.length?`<h3>2주 안에 결정</h3><p class="sub">${due.length}건, 가까운 날짜부터</p>${due.map(item).join('')}`:'')
+    +(rest.length?`<h3>${per===''?'최근 2주':per==='0'?'오늘':per==='3'?'최근 3일':'최근 일주일'} 소식</h3><p class="sub">${rest.length}건, 새 소식부터</p>${rest.map(item).join('')}`:'')
+    ||`<p style="padding:20px 0">${per==='0'?'오늘 날짜로 적힌 소식이 없습니다.':'고르신 조건에 맞는 소식이 없습니다.'}</p>`;
 }
 let dkind='',ddir='',dper='';
 // 계약 탭 칸: 구분,맺은 쪽,상대,내용,금액,체결일,단계,코드,국내 종목,방향,볼 소식,확인 정도,출처
 function drawDeal(){
-  const any=group((D[4]||[]).slice(1).filter(r=>r[3]&&(!dkind||r[0]===dkind||r[6]===dkind||dkind==='효력'&&live(r))),r=>r[1]+'|'+r[2]+'|'+r[3]);
-  const all=any.filter(g=>within(dealDay(g[0]),dper));
-  fill('dper',dper,[['','기간 전체'],...[['0','당일'],['3','3일'],['7','일주일']].map(([v,t])=>[v,`${t} ${any.filter(g=>within(dealDay(g[0]),v)).length}건`])]);
+  const news=(g,p)=>g.some(r=>within(dealDay(r),p)), due=g=>g.some(r=>near(dealNext(r))), shown=(g,p)=>p===''?news(g,SPAN)||due(g):news(g,p);
+  const any=group((D[4]||[]).slice(1).filter(r=>r[3]),r=>r[1]+'|'+r[2]+'|'+r[3]).filter(g=>shown(g,'')).filter(([r])=>!dkind||r[0]===dkind||r[6]===dkind||dkind==='효력'&&live(r));
+  const all=any.filter(g=>shown(g,dper));
+  fill('dper',dper,[['','최근 2주'],...[['0','당일'],['3','3일'],['7','일주일']].map(([v,t])=>[v,`${t} ${any.filter(g=>shown(g,v)).length}건`])]);
   fill('dkind',dkind,[['','종류 전체'],['효력','효력 있음'],['국가 간','국가 간'],['기업 간','기업 간'],['본계약','본계약만']]);
   fill('ddir',ddir,[['','호재·악재'],...WAYS.map(([w])=>[w,`${w} ${all.filter(g=>g.some(r=>r[9]===w)).length}건`])]);
   const gs=all.filter(g=>!ddir||g.some(r=>r[9]===ddir)).sort((a,b)=>dealDay(b[0]).localeCompare(dealDay(a[0])));
   const item=g=>{const r=g[0],d=dealDay(r),nx=dealNext(r),at=r[5]?when(r[5])+(d>r[5]&&/^\d{4}-/.test(r[5])?` · 최근 진행 ${when(d)}`:''):d?when(d)+' 기사':'날짜 확인 안 됨';return `<details><summary><div class="r more"><strong>${esc(r[1])} · ${esc(r[2])}</strong><span class="lv"${r[6]==='본계약'?' data-l="상"':''}>${esc(r[6])}</span></div><p>${esc(r[3])}</p><p class="sub">${live(r)?'<span class="live">● 효력 있음</span> · ':''}${esc(r[4])} · ${esc(at)}${fresher(d)}</p>${nx?`<p class="now"><b>다음 날짜: ${esc(when(nx).replace(today().slice(0,4)+'년 ',''))}${left(nx)===null?'':left(nx)?` (${left(nx)}일 뒤)`:' (오늘)'}</b></p>`:''}${WAYS.map(([w])=>[w,g.filter(x=>x[9]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>esc(x[8])).join(', '))).join('')}</summary><div class="in"><div class="k"><p>볼 소식: ${esc(r[10])}</p><span class="tag">${esc(r[0])}</span><span class="tag">${esc(r[11])}</span><br>${link(r[12])}</div></div></details>`};
-  const cut=ago(6), top=gs.filter(g=>g.some(r=>r[9]==='강한호재')&&live(g[0])), etc=gs.filter(g=>!top.includes(g)), fresh=etc.filter(g=>dealDay(g[0])>=cut), old=etc.filter(g=>!fresh.includes(g)), over=g=>/종료|탈락|불확실/.test(g[0][6]), none=!fresh.length&&!top.length;
-  $('deal').innerHTML=gs.length?(top.length?`<h3>강한호재 계약</h3><p class="sub">확인된 본계약이고 확정된 금액이 1000억원 이상인 계약 ${top.length}건, 새것부터</p>${top.slice(0,5).map(item).join('')}${fold('강한호재 계약 더 보기',top.slice(5),item,ddir==='강한호재')}`:'')+(top.length&&!fresh.length?'':(top.length?'<h3>그 밖의 계약</h3>':'')+`<p class="sub" style="margin:10px 0 0">${none?'최근 6개월 안에 맺거나 바뀐 계약이 없습니다.':`${dper===''?'최근 6개월 안에':dper==='0'?'오늘':dper==='3'?'최근 3일 안에':'최근 일주일 안에'} 맺거나 바뀐 계약 ${fresh.length}건, 새것부터`}</p>`)+fresh.map(item).join('')
-    +fold('6개월 넘었지만 이어지는 계약',old.filter(g=>!over(g)),item,none||dkind==='효력')
-    +fold('줄었거나 끝났거나 불확실한 계약',old.filter(over),item,none):`<p style="padding:20px 0">${dper===''?'고르신 조건에 맞는 계약이 없습니다.':`${dper==='0'?'오늘':dper==='3'?'최근 3일 안에':'최근 일주일 안에'} 맺거나 바뀐 계약이 없습니다.`}</p>`;
+  const top=gs.filter(g=>g.some(r=>r[9]==='강한호재')&&live(g[0])).sort((a,b)=>won(b[0][4])-won(a[0][4])), etc=gs.filter(g=>!top.includes(g));
+  const soonest=dper===''?etc.filter(due).sort((a,b)=>dealNext(a[0]).localeCompare(dealNext(b[0]))):[], rest=etc.filter(g=>!soonest.includes(g));
+  const span=dper===''?'최근 2주':dper==='0'?'오늘':dper==='3'?'최근 3일':'최근 일주일';
+  $('deal').innerHTML=(top.length?`<h3>강한호재 계약</h3><p class="sub">확인된 본계약이고 확정된 금액이 1000억원 이상인 계약 ${top.length}건, 금액이 큰 순서</p>${top.map(item).join('')}`:'')
+    +(soonest.length?`<h3>2주 안에 결정</h3><p class="sub">${soonest.length}건, 가까운 날짜부터</p>${soonest.map(item).join('')}`:'')
+    +(rest.length?`<h3>${top.length||soonest.length?'그 밖의 계약':span+' 계약'}</h3><p class="sub">${rest.length}건, 새것부터</p>${rest.map(item).join('')}`:'')
+    ||`<p style="padding:20px 0">${dper==='0'?'오늘 맺거나 바뀐 계약이 없습니다.':'고르신 조건에 맞는 계약이 없습니다.'}</p>`;
 }
 function draw(){drawBoard();drawTalk();drawDeal()}
 function say(t){$('note').hidden=!t;$('note').textContent=t}
