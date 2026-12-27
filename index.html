@@ -41,6 +41,7 @@ p{margin:0}
 .idx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .idx div{background:var(--card);border-radius:14px;padding:11px 14px}
 .idx b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}
+.kr{margin-top:6px}
 .st{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
 .up{color:var(--up)}.down{color:var(--down)}
 details{border-bottom:1px solid var(--line)}
@@ -172,7 +173,7 @@ let D=null,kind='',busy=false,last=0;
 
 const usLink=l=>`<div class="k"><div class="r"><strong>${esc(l[3])}</strong>${usWay(l)?way(usWay(l)):''}<span class="sub">국내 하루</span>${pct(l[12])}</div><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`;
 
-// 미장 시황: 마지막 거래일 값이 있는 종목만 써서 테마마다 단순 평균. 1% 이상이면 움직인 테마
+// 미장 시황: 마지막 거래일 값이 있는 종목만 써서 테마마다 단순 평균. 1% 이상 오른 테마만 앞에 보여 준다
 const MOVE=1, BIG=5, avgText=n=>(n>0?'+':'')+n.toFixed(2)+'%';
 function market(){
   const rows=(D[5]||[]).slice(1).filter(r=>r[0]&&r[2]);
@@ -181,32 +182,35 @@ function market(){
   const ok=r=>num(r[4])!==null&&(r[5]||'').slice(0,10)===at;
   const themes=group(rows.filter(r=>r[0]!=='지수'&&r[0]!=='업종'),r=>r[0]).map(g=>{const a=g.filter(ok).sort((x,y)=>num(y[4])-num(x[4]));
     return{name:g[0][0],a,bad:g.filter(r=>!ok(r)),avg:a.length>1?a.reduce((t,r)=>t+num(r[4]),0)/a.length:null}});
-  const wide=D[6]||[], seen=new Map();
-  for(const x of [...wide.slice(1).filter(r=>r[0]).map(r=>({code:r[0],name:r[1],kind:r[2],chg:r[3],at:r[4]})),...rows.filter(r=>r[0]!=='지수'&&r[0]!=='업종').map(r=>({code:r[1],name:r[2],kind:r[0],chg:r[4],at:r[5]}))])
-    if(!seen.has(x.code)&&Math.abs(num(x.chg)||0)>=BIG&&(x.at||'').slice(0,10)===at)seen.set(x.code,x);
+  // 크게 오른 종목: 넓은 시장 표에서 거래대금(억 달러)이 최소 기준 이상인 것만
+  const wide=D[6]||[], min=num(wide[3]?.[7]), won=num(wide[4]?.[7]);
+  const big=min===null?null:wide.slice(1).filter(r=>r[0]&&num(r[3])>=BIG&&num(r[5])>=min&&(r[4]||'').slice(0,10)===at).map(r=>({code:r[0],name:r[1],kind:r[2],chg:r[3],amt:num(r[5])})).sort((x,y)=>num(y.chg)-num(x.chg));
   const sector=rows.filter(r=>r[0]==='업종');
-  return{sector:sector.filter(ok).sort((x,y)=>num(y[4])-num(x[4])),lost:sector.filter(r=>!ok(r)),big:[...seen.values()].sort((x,y)=>Math.abs(num(y.chg))-Math.abs(num(x.chg))),count:num(wide[0]?.[7]),total:num(wide[2]?.[7]),index:rows.filter(r=>r[0]==='지수').map(r=>({name:r[2],val:r[3],chg:ok(r)?r[4]:''})),themes:themes.filter(t=>t.avg!==null).sort((x,y)=>y.avg-x.avg),none:themes.filter(t=>t.avg===null)};
+  return{sector:sector.filter(ok).sort((x,y)=>num(y[4])-num(x[4])),lost:sector.filter(r=>!ok(r)),big,min,won,count:num(wide[0]?.[7]),index:rows.filter(r=>r[0]==='지수').map(r=>({name:r[2],val:r[3],chg:ok(r)?r[4]:''})),themes:themes.filter(t=>t.avg!==null).sort((x,y)=>y.avg-x.avg),none:themes.filter(t=>t.avg===null)};
 }
-const themeRow=t=>{const up=t.a.filter(r=>num(r[4])>0).length,down=t.a.filter(r=>num(r[4])<0).length,big=t.avg>0?t.a[0]:t.a[t.a.length-1];
-  const kr=group(D[2].slice(1).filter(l=>t.a.some(r=>r[1]===l[0])),l=>l[2]).map(g=>g[0]);
-  return `<details><summary><div class="r more"><strong>${esc(t.name)}</strong>${pct(avgText(t.avg))}</div><p class="sub">${t.a.length}개 중 ${up}개 오름, ${down}개 내림 · 가장 크게 ${esc(big[2])} ${esc(big[4])}</p></summary><div class="in"><div class="k">${t.a.map(r=>`<div class="st"><span>${esc(r[2])}</span>${pct(r[4])}</div>`).join('')}${t.bad.length?`<p class="sub">확인 안 되어 평균에서 뺀 종목: ${t.bad.map(r=>esc(r[2])).join(', ')}</p>`:''}</div>${kr.length?`<div class="k"><p class="sub">연결표에 있는 국내 종목과 국내 하루 변동</p>${kr.map(l=>`<div class="st"><span>${esc(l[3])} <span class="sub">${esc(l[1])}</span></span>${pct(l[12])}</div>`).join('')}</div>`:''}</div></details>`};
+// 국내 종목은 연결표에서 찾고, 약해진 연결은 뺀다
+const krNames=codes=>group(D[2].slice(1).filter(l=>codes.includes(l[0])&&!/약해짐/.test(l[5])),l=>l[2]).map(g=>g[0][3]);
+const krLine=(names,none)=>names.length?`<p class="kr"><span class="sub">국내</span> ${names.map(esc).join(', ')}</p>`:none?`<p class="sub">${none}</p>`:'';
+const themeRow=t=>{const up=t.a.filter(r=>num(r[4])>0).length;
+  return `<div class="k"><div class="r"><strong>${esc(t.name)}</strong>${pct(avgText(t.avg))}</div><p class="sub">${t.a.length}개 중 ${up}개 오름 · 가장 크게 ${esc(t.a[0][2])} ${esc(t.a[0][4])}</p>${krLine(krNames(t.a.map(r=>r[1])))}</div>`};
 const line=r=>`<div class="st"><span>${esc(r[2])}</span>${pct(r[4])}</div>`;
-const bigRow=x=>{const kr=D[2].slice(1).filter(l=>l[0]===x.code);
-  return `<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${kr.length?'국내 '+kr.map(l=>esc(l[3])).join(', '):'국내 연관주 확인 전'}</p></div>`};
+const money=(a,won)=>{const w=won?a*won/10000:0;return `거래대금 ${a>=10?a.toFixed(0):a.toFixed(1)}억 달러${w?` (약 ${w>=1?w.toFixed(1)+'조':(Math.round(w*100)*100).toLocaleString('ko-KR')+'억'}원)`:''}`};
+const bigRow=(x,m)=>`<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${money(x.amt,m.won)}</p>${krLine(krNames([x.code]),'국내 연관주 확인 전')}</div>`;
 function wideList(m){
-  const hot=m.sector.filter(r=>Math.abs(num(r[4]))>=MOVE), calm=m.sector.filter(r=>Math.abs(num(r[4]))<MOVE);
-  return (m.sector.length?`<h3>테마 밖에서 움직인 업종</h3><p class="sub">위 테마에 없는 업종 ${m.sector.length}개를 묶음 상품(ETF)으로 훑어 ${MOVE}% 이상 움직인 것입니다.</p>`
-    +(hot.length?`<div class="k">${hot.map(line).join('')}</div>`:'<p style="padding:12px 0">1% 이상 움직인 업종이 없습니다.</p>')
-    +(calm.length?`<details class="old"><summary><div class="r more"><strong>작게 움직인 업종</strong><span class="sub">${calm.length}개</span></div></summary><div class="in">${calm.map(line).join('')}</div></details>`:'')
+  const up=m.sector.filter(r=>num(r[4])>0), hot=up.filter(r=>num(r[4])>=MOVE), calm=up.filter(r=>num(r[4])<MOVE);
+  return (m.sector.length?`<h3>테마 밖에서 오른 업종</h3><p class="sub">위 테마에 없는 업종 ${m.sector.length}개를 묶음 상품(ETF)으로 훑어 ${MOVE}% 이상 오른 것입니다.</p>`
+    +(hot.length?`<div class="k">${hot.map(line).join('')}</div>`:`<p style="padding:12px 0">${MOVE}% 이상 오른 업종이 없습니다.</p>`)
+    +(calm.length?`<details class="old"><summary><div class="r more"><strong>조금 오른 업종</strong><span class="sub">${calm.length}개</span></div></summary><div class="in">${calm.map(line).join('')}</div></details>`:'')
     +(m.lost.length?`<p class="sub" style="margin-top:10px">확인하지 못한 업종: ${m.lost.map(r=>esc(r[2])).join(', ')}</p>`:''):'')
-   +`<h3>크게 움직인 종목</h3><p class="sub">${m.count===null?'테마 대표 종목':`미국 대형주 ${m.total}개 중 확인된 ${m.count}개와 테마 대표 종목`} 가운데 ${BIG}% 이상 움직인 종목입니다.</p>`
-   +(m.big.length?m.big.slice(0,8).map(bigRow).join('')+(m.big.length>8?`<details class="old"><summary><div class="r more"><strong>더 보기</strong><span class="sub">${m.big.length-8}개</span></div></summary><div class="in">${m.big.slice(8).map(bigRow).join('')}</div></details>`:''):`<p style="padding:12px 0">${BIG}% 이상 움직인 종목이 없습니다.</p>`);
+   +`<h3>크게 오른 종목</h3>`+(!m.big?'<p style="padding:12px 0">거래대금 자료를 읽지 못해 이번에는 보여 드리지 못합니다.</p>':
+    `<p class="sub">미국 대형주와 테마 대표 종목 ${m.count??''}개 가운데 ${BIG}% 이상 오르고 거래대금이 ${m.min}억 달러 이상인 종목입니다.</p>`
+   +(m.big.length?m.big.slice(0,8).map(x=>bigRow(x,m)).join('')+(m.big.length>8?`<details class="old"><summary><div class="r more"><strong>더 보기</strong><span class="sub">${m.big.length-8}개</span></div></summary><div class="in">${m.big.slice(8).map(x=>bigRow(x,m)).join('')}</div></details>`:''):`<p style="padding:12px 0">해당하는 종목이 없습니다.</p>`));
 }
 function themeList(m){
-  const hot=m.themes.filter(t=>Math.abs(t.avg)>=MOVE), calm=m.themes.filter(t=>Math.abs(t.avg)<MOVE);
-  return `<h3>그날 움직인 테마</h3><p class="sub">대표 종목의 평균 등락률이 ${MOVE}% 이상인 테마입니다. 누르면 종목별 등락률이 열립니다.</p>`
-   +(hot.length?hot.map(themeRow).join(''):'<p style="padding:12px 0">평균 1% 이상 움직인 테마가 없습니다.</p>')
-   +fold('작게 움직인 테마',calm,themeRow)
+  const up=m.themes.filter(t=>t.avg>0), hot=up.filter(t=>t.avg>=MOVE), calm=up.filter(t=>t.avg<MOVE);
+  return `<h3>그날 오른 테마</h3><p class="sub">대표 종목의 평균 등락률이 ${MOVE}% 이상 오른 테마와 이어진 국내 종목입니다.</p>`
+   +(hot.length?hot.map(themeRow).join(''):`<p style="padding:12px 0">평균 ${MOVE}% 이상 오른 테마가 없습니다.</p>`)
+   +fold('조금 오른 테마',calm,themeRow)
    +(m.none.length?`<p class="sub" style="margin-top:10px">확인하지 못한 테마: ${m.none.map(t=>esc(t.name)).join(', ')}</p>`:'');
 }
 function drawBoard(){
@@ -217,9 +221,8 @@ function drawBoard(){
   const rest=us.filter(u=>!hot.includes(u)&&!bad.includes(u)).sort((a,b)=>b.near-a.near);
   const ties=u=>D[2].slice(1).filter(l=>l[0]===u.r[0]).map(usLink).join('');
   const row=(u,open)=>`<details${open?' open':''}><summary><div class="r more"><strong>${esc(u.name)}</strong>${pct(u.chg)}</div><div class="bar ${tone(u.chg)}"><i style="width:${Math.min(100,u.near).toFixed(1)}%"></i></div><p class="sub">알림 기준 ${esc(u.r[6])} · 평소의 ${esc(u.r[7])}</p></summary><div class="in">${ties(u)}</div></details>`;
-  const n=rest[0], spy=D[1].find(r=>r[9]==='참고용');
-  const title=hot.length?`${hot.length}개 종목이 알림 기준을 넘었습니다`:'알림 기준을 넘은 종목이 없습니다';
-  $('board').innerHTML=(m?`<div class="idx">${m.index.map(x=>`<div><span class="sub">${esc(x.name)}</span>${pct(x.chg)}<span class="sub">${esc(x.val)}</span></div>`).join('')}</div>`:'')+`<div class="top"><h2>${title}</h2><div class="fig">${m?'':`<p><span class="sub">미국 시장 전체</span>${pct(D[0][2]?.[1]??spy?.[3])}</p>`}${!hot.length&&n?`<p><span class="sub">기준에 가장 가까운 종목</span><b>${esc(n.name)} <span class="${tone(n.chg)}">${esc(n.chg)}</span></b></p>`:''}</div></div>`
+  const spy=D[1].find(r=>r[9]==='참고용');
+  $('board').innerHTML=(m?`<div class="idx">${m.index.map(x=>`<div><span class="sub">${esc(x.name)}</span>${pct(x.chg)}<span class="sub">${esc(x.val)}</span></div>`).join('')}</div>`:'')+(hot.length||!m?`<div class="top">${hot.length?`<h2>${hot.length}개 종목이 알림 기준을 넘었습니다</h2>`:''}${m?'':`<div class="fig"><p><span class="sub">미국 시장 전체</span>${pct(D[0][2]?.[1]??spy?.[3])}</p></div>`}</div>`:'')
    +hot.slice(0,5).map(u=>`<div class="hot">${row(u,true)}</div>`).join('')
    +(hot.length>5?`<h3>기준을 넘은 다른 종목</h3>${hot.slice(5).map(u=>row(u)).join('')}`:'')
    +(m?themeList(m)+wideList(m):'')
