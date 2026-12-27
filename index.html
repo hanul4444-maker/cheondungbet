@@ -194,10 +194,10 @@ const isTheme=l=>l[0]==='테마'||l[0]==='업종', usName=l=>l[1]+(isTheme(l)&&!
 const kindOf=l=>/같은 테마/.test(l[5])?2:/사업 연결만/.test(l[5])?1:0, KINDS=['국내','국내 · 사업 연결만 확인','국내 · 같은 테마'];
 // 국내 종목 단추: 누르면 그 연결의 이유와 출처를 카드 안에 연다. data-r은 연결표의 줄 번호
 const names=gs=>gs.map(g=>`<button type="button" class="nm" aria-expanded="false" data-r="${g.map(l=>D[2].indexOf(l)).join()}">${esc(g[0][3])}</button>`).join('');
-const krLine=(codes,theme)=>{
+const krLine=(codes,theme,bare)=>{ // bare: 미장 종목 탭에서는 '국내' 글자를 뺀다
   const ls=D[2].slice(1).filter(l=>(codes.includes(l[0])||(theme&&isTheme(l)&&l[1]===theme))&&!/약해짐/.test(l[5]));
   const best=group(ls,l=>l[2]).map(g=>[Math.min(...g.map(kindOf)),g]);
-  return KINDS.map((k,i)=>[k,best.filter(b=>b[0]===i)]).filter(x=>x[1].length).map(([k,b])=>`<div class="kr"><span class="sub">${k}</span><br>${names(b.map(x=>x[1]))}</div>`).join('')};
+  return KINDS.map((k,i)=>[k,best.filter(b=>b[0]===i)]).filter(x=>x[1].length).map(([k,b])=>(`<div class="kr">${(k=bare?k.replace(/^국내( · )?/,''):k)?`<span class="sub">${k}</span><br>`:''}${names(b.map(x=>x[1]))}</div>`)).join('')};
 const themeRow=t=>{const up=t.a.filter(r=>num(r[4])>0).length;
   return `<div class="k"><div class="r"><strong>${esc(t.name)}</strong>${pct(avgText(t.avg))}</div><p class="sub">${t.a.length}개 중 ${up}개 오름 · 가장 크게 ${esc(t.a[0][2])} ${esc(t.a[0][4])}</p>${krLine(t.a.map(r=>r[1]),t.name)}</div>`};
 const money=(a,won)=>{const w=won?a*won/10000:0;return `거래대금 ${a>=10?a.toFixed(0):a.toFixed(1)}억 달러${w?` (약 ${w>=1?w.toFixed(1)+'조':(Math.round(w*100)*100).toLocaleString('ko-KR')+'억'}원)`:''}`};
@@ -205,9 +205,10 @@ const money=(a,won)=>{const w=won?a*won/10000:0;return `거래대금 ${a>=10?a.t
 const themeKr=t=>{const cs=(D[5]||[]).filter(r=>r[0]===t).map(r=>r[1]);
   const ns=group(D[2].slice(1).filter(l=>(isTheme(l)?l[1]===t:cs.includes(l[0]))&&!/약해짐/.test(l[5])),l=>l[2]);
   const up=(D[5]||[]).some(r=>r[0]==='업종'&&r[2]===t)?'업종':'테마';
-  return ns.length?`<div class="kr"><span class="sub">직접 연결 확인 전 · ${esc(t)} ${up}의 국내 종목</span><br>${names(ns)}</div>`:''};
-const weakKr=c=>{const ns=group(D[2].slice(1).filter(l=>l[0]===c),l=>l[2]);return ns.length?`<div class="kr"><span class="sub">국내 · 연결 약해짐</span><br>${names(ns)}</div>`:''};
-const bigRow=(x,m)=>`<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${money(x.amt,m.won)}</p>${(krLine([x.code])||themeKr(x.kind)||'<p class="sub">국내 연관주 확인 전</p>')}</div>`;
+  return ns.length?`<div class="kr"><span class="sub">직접 연결 확인 전 · 같은 ${up}(${esc(t)})</span><br>${names(ns)}</div>`:''};
+const NOKR='<p class="sub">연관주 확인 전</p>', themeOf=c=>(D[5]||[]).find(r=>r[1]===c)?.[0];
+const weakKr=c=>{const ns=group(D[2].slice(1).filter(l=>l[0]===c),l=>l[2]);return ns.length?`<div class="kr"><span class="sub">연결 약해짐</span><br>${names(ns)}</div>`:''};
+const bigRow=(x,m)=>`<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${money(x.amt,m.won)}</p>${(krLine([x.code],'',1)||themeKr(x.kind)||NOKR)}</div>`;
 function sectorList(m){
   const hot=m.sector.filter(r=>num(r[4])>=MOVE);
   return (m.sector.length?`<h3>테마 밖에서 오른 업종</h3><p class="sub">위 테마에 없는 업종 ${m.sector.length}개를 묶음 상품(ETF)으로 훑어 ${MOVE}% 이상 오른 것과 이어진 국내 종목입니다.</p>`
@@ -231,7 +232,7 @@ function drawBoard(){
   const hot=us.filter(u=>u.r[8]==='알림'&&num(u.chg)>0).sort((a,b)=>b.x-a.x);
   const bad=us.filter(u=>u.near===null||u.r[8]==='주가 확인 안 됨');
   const rest=us.filter(u=>u.r[8]!=='알림'&&!bad.includes(u)&&num(u.chg)>0).sort((a,b)=>b.near-a.near);
-  const row=u=>`<div class="k near"><div class="r"><strong>${esc(u.name)}</strong>${pct(u.chg)}</div><div class="bar ${tone(u.chg)}"><i style="width:${Math.min(100,u.near).toFixed(1)}%"></i></div><p class="sub">알림 기준 ${esc(u.r[6])} · 평소의 ${esc(u.r[7])}</p>${krLine([u.r[0]])||weakKr(u.r[0])}</div>`;
+  const row=u=>`<div class="k near"><div class="r"><strong>${esc(u.name)}</strong>${pct(u.chg)}</div><div class="bar ${tone(u.chg)}"><i style="width:${Math.min(100,u.near).toFixed(1)}%"></i></div><p class="sub">알림 기준 ${esc(u.r[6])} · 평소의 ${esc(u.r[7])}</p>${krLine([u.r[0]],'',1)||weakKr(u.r[0])||themeKr(themeOf(u.r[0]))||NOKR}</div>`;
   const spy=D[1].find(r=>r[9]==='참고용');
   const none='<p style="padding:12px 0">미장 시황 자료를 읽지 못했습니다. 잠시 뒤 새로고침을 눌러 주십시오.</p>';
   $('board').innerHTML=m?`<div class="idx">${m.index.map(x=>`<div><span class="sub">${esc(x.name)}</span>${pct(x.chg)}</div>`).join('')}</div>`+themeList(m)+sectorList(m)+RULE
@@ -249,7 +250,7 @@ const way=w=>{const d=WAYS.find(x=>x[0]===w);return `<span class="way ${d?.[2]||
 const side=(w,t)=>`<p class="side">${way(w)}<span>${t}</span></p>`;
 // 미국 종목은 평소 하루 움직임 이상, 테마는 평균 1% 이상일 때만 오름 유리·내림 불리, 경쟁 관계는 엇갈림, 약해진 연결은 뺀다
 const usWay=l=>{const c=num(l[8]);return !c||kindOf(l)||!(isTheme(l)?Math.abs(c)>=MOVE:num(l[9])>=1)||/약해짐/.test(l[5])?'':/경쟁/.test(l[4])?'엇갈림':c>0?'유리':'불리'};
-const RULE=`<details class="rule" style="margin-top:22px"><summary>국내 종목과 유·불리는 이렇게 나눕니다</summary><p class="sub" style="padding-bottom:12px"><b>국내</b>는 사업 연결이 보도나 공시로 확인된 종목입니다.<br><b>사업 연결만 확인</b>은 납품·계약·투자는 확인되지만 주가가 미국을 뚜렷하게 따라 움직이지 않은 종목입니다.<br><b>같은 테마</b>는 납품이나 계약 없이 국내에서 같은 테마나 업종으로 묶이는 종목입니다.<br><b>유리</b>는 호재, <b>불리</b>는 악재라는 뜻입니다. 미국 종목은 평소 하루 움직임 이상, 테마는 대표 종목 평균, 업종은 묶음 상품(ETF)이 1% 이상 움직인 날에만 붙입니다. 경쟁 관계는 엇갈림이며, 사업 연결만 확인과 같은 테마에는 붙이지 않습니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>`;
+const RULE=`<details class="rule" style="margin-top:22px"><summary>국내 종목과 유·불리는 이렇게 나눕니다</summary><p class="sub" style="padding-bottom:12px"><b>국내</b>(미장 종목 탭에서는 아무 표시 없음)는 사업 연결이 보도나 공시로 확인된 종목입니다.<br><b>사업 연결만 확인</b>은 납품·계약·투자는 확인되지만 주가가 미국을 뚜렷하게 따라 움직이지 않은 종목입니다.<br><b>같은 테마</b>는 납품이나 계약 없이 국내에서 같은 테마나 업종으로 묶이는 종목입니다.<br><b>유리</b>는 호재, <b>불리</b>는 악재라는 뜻입니다. 미국 종목은 평소 하루 움직임 이상, 테마는 대표 종목 평균, 업종은 묶음 상품(ETF)이 1% 이상 움직인 날에만 붙입니다. 경쟁 관계는 엇갈림이며, 사업 연결만 확인과 같은 테마에는 붙이지 않습니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>`;
 // 단추를 누르면 열리는 설명: 이 화면의 연결을 먼저, 그 종목의 다른 연결과 정책·발언은 이름만
 const popFor=ns=>{const ls=ns.map(n=>D[2][n]), l0=ls[0], rest=D[2].slice(1).filter(l=>l[2]===l0[2]&&!ls.includes(l)&&!/약해짐/.test(l[5]));
   const po=D[3].slice(1).filter(r=>r[3]===l0[2]&&!(r[0]==='발언'&&stale(r)));
