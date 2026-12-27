@@ -77,6 +77,11 @@ summary::-webkit-details-marker{display:none}
 .old>details:last-child{border:0}
 .rule summary{color:var(--bolt);font-size:15px}
 .k a{display:inline-block;color:var(--bolt);padding:10px 14px 4px 0;font-size:15px}
+.sel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.sel select{font:inherit;color:inherit;width:100%;min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-overflow:ellipsis}
+.sel .on{border-color:var(--bolt);color:var(--bolt);font-weight:700}
+.now{font-size:15px;margin-top:4px}
+.strong{font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .chips button{min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--line);background:none}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
@@ -114,16 +119,14 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
 <div id="stock"></div></section>
 <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
-<div class="chips" id="pers"><button type="button" data-p="" aria-pressed="true">기간 전체</button><button type="button" data-p="0" aria-pressed="false">당일</button><button type="button" data-p="3" aria-pressed="false">3일</button><button type="button" data-p="7" aria-pressed="false">일주일</button></div>
-<div class="chips" id="chips"><button type="button" id="c0" data-k="" aria-pressed="true">전체</button><button type="button" id="c1" data-k="정책" aria-pressed="false">정책</button><button type="button" id="c2" data-k="발언" aria-pressed="false">발언</button><button type="button" id="c3" data-k="상" aria-pressed="false">중요도 상</button></div>
-<div class="chips ways" id="dirs"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
-<details class="rule"><summary>유·불리와 중요도는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px"><b>유·불리</b>는 그 소식이 회사 사업에 도움이 되는지, 부담이 되는지를 알림표에 적어 둔 것입니다. 좋은 점과 나쁜 점이 함께 있으면 엇갈림입니다.<br><b>중요도</b>는 알림표에 적힌 내용으로 점수를 매깁니다. 근거가 확인이면 2점, 보도면 1점, 기대나 테마면 0점입니다. 이미 시행·진행 중이면 1점, 금액이나 비율 숫자가 있으면 1점을 더합니다. 3점 이상이 상, 2점이 중, 나머지가 하입니다.<br><b>날짜</b>는 출처 기사가 나온 날이나 알림표에 적힌 날 중 늦은 쪽입니다. 3개월이 넘으면 아래로 접어 둡니다. 당일은 오늘, 3일과 일주일은 오늘부터 거꾸로 센 날수입니다.<br>유·불리와 중요도는 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<div class="sel"><select id="per" aria-label="기간 고르기"></select><select id="kind" aria-label="종류 고르기"></select><select id="dir" aria-label="호재·악재 고르기"></select></div>
+<details class="rule"><summary>호재·악재와 중요도는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px"><b>호재</b>는 그 소식이 회사 사업에 도움이 되는 것, <b>악재</b>는 부담이 되는 것입니다.<br><b>강한호재</b>는 호재 가운데 회사 발표나 공시로 확인됐고, 이미 시행됐거나 본계약을 맺었으며, 확정된 금액이 1000억원 이상인 것입니다.<br><b>엇갈림</b>은 좋은 점과 나쁜 점이 함께 있는 것, <b>기대만</b>은 확인된 계약 없이 기대로 움직인 것입니다.<br><b>중요도</b>는 알림표에 적힌 내용으로 점수를 매깁니다. 근거가 확인이면 2점, 보도면 1점, 기대나 테마면 0점입니다. 이미 시행·진행 중이면 1점, 금액이나 비율 숫자가 있으면 1점, 결정일이 2주 안이면 2점을 더합니다. 3점 이상이 상, 2점이 중, 나머지가 하입니다.<br><b>날짜</b>는 출처 기사가 나온 날이나 알림표에 적힌 날 중 늦은 쪽입니다. 3개월이 넘으면 아래로 접어 둡니다. 당일은 오늘, 3일과 일주일은 오늘부터 거꾸로 센 날수입니다.<br>호재·악재와 중요도는 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="talk"></div></section>
 <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
 <div class="chips" id="dpers"><button type="button" data-p="" aria-pressed="true">기간 전체</button><button type="button" data-p="0" aria-pressed="false">당일</button><button type="button" data-p="3" aria-pressed="false">3일</button><button type="button" data-p="7" aria-pressed="false">일주일</button></div>
 <div class="chips" id="dkinds"><button type="button" data-k="" aria-pressed="true">전체</button><button type="button" data-k="효력" aria-pressed="false">효력 있음</button><button type="button" data-k="국가 간" aria-pressed="false">국가 간</button><button type="button" data-k="기업 간" aria-pressed="false">기업 간</button><button type="button" data-k="본계약" aria-pressed="false">본계약만</button></div>
-<div class="chips ways" id="ddirs"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
-<details class="rule"><summary>효력과 계약 단계는 이런 뜻입니다</summary><p class="sub" style="padding-bottom:12px"><b>효력 있음</b>은 본계약이나 기본·예약계약 가운데 알림표에 끝났거나 줄었다고 적힌 것이 없고, 적어 둔 기간도 지나지 않은 계약입니다. 양해각서는 확정 전이라 넣지 않습니다.<br><b>본계약</b>은 정식으로 맺은 계약입니다.<br><b>기본·예약계약</b>은 큰 틀이나 물량을 먼저 잡아 둔 것으로, 실제 주문은 따로 나옵니다.<br><b>양해각서</b>는 협력하자는 약속이며 아직 확정된 매출이 아닙니다.<br><b>축소·종료</b>는 계약이 줄었거나 끝난 것입니다.<br>최근 6개월 안에 맺거나 바뀐 계약을 먼저 보여 드리고, 그 전 것은 아래로 접어 둡니다. 접힌 계약도 끝났다는 소식이 없으면 이어지는 계약으로 봅니다.<br>유·불리는 그 계약이 국내 회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<div class="chips ways" id="ddirs"><button type="button" class="up" data-w="강한호재" aria-pressed="false">▲▲ 강한호재</button><button type="button" class="up" data-w="호재" aria-pressed="false">▲ 호재</button><button type="button" class="down" data-w="악재" aria-pressed="false">▼ 악재</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
+<details class="rule"><summary>효력과 계약 단계는 이런 뜻입니다</summary><p class="sub" style="padding-bottom:12px"><b>효력 있음</b>은 본계약이나 기본·예약계약 가운데 알림표에 끝났거나 줄었다고 적힌 것이 없고, 적어 둔 기간도 지나지 않은 계약입니다. 양해각서는 확정 전이라 넣지 않습니다.<br><b>본계약</b>은 정식으로 맺은 계약입니다.<br><b>기본·예약계약</b>은 큰 틀이나 물량을 먼저 잡아 둔 것으로, 실제 주문은 따로 나옵니다.<br><b>양해각서</b>는 협력하자는 약속이며 아직 확정된 매출이 아닙니다.<br><b>축소·종료</b>는 계약이 줄었거나 끝난 것입니다.<br>최근 6개월 안에 맺거나 바뀐 계약을 먼저 보여 드리고, 그 전 것은 아래로 접어 둡니다. 접힌 계약도 끝났다는 소식이 없으면 이어지는 계약으로 봅니다.<br><b>호재</b>는 그 계약이 국내 회사 사업에 도움이 되는 것, <b>악재</b>는 부담이 되는 것입니다. <b>강한호재</b>는 확인된 본계약이고 확정된 금액이 1000억원 이상인 것입니다. 조건을 채워야 받는 기술료와 해마다 새로 정하는 물량은 빼고 봅니다.<br>호재·악재는 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="deal"></div></section>
 </main>
 <footer>
@@ -137,16 +140,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{const n=parseFloat(String(s??'').replace(/[,%배+]/g,''));return isFinite(n)?n:null};
 const tone=s=>{const n=num(s);return n>0?'up':n<0?'down':''};
 const pct=s=>num(s)===null?'<span class="sub">확인 안 됨</span>':`<b class="${tone(s)}">${esc(s)}</b>`;
-const link=u=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">출처 보기</a>`:'';
+// 출처가 둘이면 칸에 빈칸으로 나눠 적는다
+const link=u=>String(u||'').split(/\s+/).filter(x=>/^https:\/\//.test(x)).map((x,i,a)=>`<a href="${esc(x)}" target="_blank" rel="noopener">출처 ${a.length>1?i+1:'보기'}</a>`).join('');
 const day=s=>{const m=/(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${+m[2]}월 ${+m[3]}일(${'일월화수목금토'[new Date(+m[1],m[2]-1,+m[3]).getDay()]})`:''};
 const group=(rows,key)=>{const m=new Map();for(const r of rows){const k=key(r);m.has(k)?m.get(k).push(r):m.set(k,[r])}return[...m.values()]};
 const paint=m=>{document.documentElement.dataset.mode=m;$('mode').textContent=m==='day'?'🌙':'☀️';$('mode').setAttribute('aria-label',m==='day'?'야간모드로 바꾸기':'주간모드로 바꾸기');document.querySelector('meta[name=theme-color]').content=m==='day'?'#f3f0fa':'#15121d'};
 let mode='night';try{mode=localStorage.getItem('cd_mode')||mode}catch(e){}
 paint(mode);
 $('mode').onclick=()=>{mode=mode==='day'?'night':'day';paint(mode);try{localStorage.setItem('cd_mode',mode)}catch(e){}};
-// 중요도: 근거(확인 2, 보도 1) + 이미 진행 중 1 + 금액·비율 숫자 있음 1. 3점 이상 상, 2점 중, 나머지 하
+// 중요도: 근거(확인 2, 보도 1) + 이미 진행 중 1 + 금액·비율 숫자 있음 1 + 결정일이 2주 안 2. 3점 이상 상, 2점 중, 나머지 하
 const ACTIVE=/통과|시행 중|일 시행|진행 중|인상|부터 강화|대응 중|협력 중|계약 [\d]/, AMOUNT=/\d ?(%|억|조|달러)/;
-const score=r=>(/^확인/.test(r[7])?2:/^보도/.test(r[7])?1:0)+(ACTIVE.test(r[8])?1:0)+(AMOUNT.test(r[6]+' '+r[8])?1:0);
+const score=r=>(/^확인/.test(r[7])?2:/^보도/.test(r[7])?1:0)+(ACTIVE.test(r[8])?1:0)+(AMOUNT.test(r[6]+' '+r[8])?1:0)+(soon(r)?2:0);
 const level=n=>n>=3?'상':n===2?'중':'하';
 const badge=n=>`<span class="lv" data-l="${level(n)}">중요도 ${level(n)}</span>`;
 const when=s=>{const m=/^(\d{4})-(\d\d)(?:-(\d\d))?$/.exec(s||'');return m?`${m[1]}년 ${+m[2]}월${m[3]?` ${+m[3]}일`:''}`:s?s.replace(/^(\d{4}) /,'$1년 '):'날짜 확인 안 됨'};
@@ -160,6 +164,12 @@ const added=s=>/^\d{5}$/.test(s||'')?new Date(Date.UTC(1899,11,30+ +s)).toISOStr
 const textDays=(t,by)=>{const a=[];const rest=String(t||'').replace(/(20\d\d)년 (\d{1,2})월(?: (\d{1,2})일)?/g,(_,y,m,d)=>{a.push(ymd(y,m,d));return ''});
   if(by)for(const m of rest.matchAll(/(\d{1,2})월 (\d{1,2})일/g)){const d=ymd(by.slice(0,4),m[1],m[2]);a.push(d<=by?d:ymd(by.slice(0,4)-1,m[1],m[2]))}return a};
 const newsDay=r=>newest([urlDay(r[10]),...textDays(r[8],added(r[11]))]);
+// 다음 날짜: '지금 단계'와 '볼 소식'에 적힌 날짜 중 오늘 이후 가장 가까운 것. 해가 없으면 소식 날짜에서 가장 가까운 해로 본다
+const nextDay=r=>{const by=newsDay(r)||added(r[11]),a=[],t=(r[8]+' '+r[9]).replace(/\([^()]*기준\)/g,'').replace(/(20\d\d)년 (\d{1,2})월(?: (\d{1,2})일)?/g,(_,y,m,d)=>{a.push(ymd(y,m,d));return ''});
+  for(const m of t.matchAll(/(\d{1,2})월 (\d{1,2})일/g))a.push([-1,0,1].map(k=>ymd(+by.slice(0,4)+k,m[1],m[2])).sort((x,y)=>Math.abs(Date.parse(x)-Date.parse(by))-Math.abs(Date.parse(y)-Date.parse(by)))[0]);
+  return a.filter(x=>x.length===7?x>=today().slice(0,7):x>=today()).sort()[0]||''};
+const left=d=>d.length===10?Math.round((Date.parse(d)-Date.parse(today()))/864e5):null;
+const soon=r=>{const n=left(nextDay(r));return n!==null&&n<=14};
 const stale=r=>{const d=newsDay(r);return !!d&&d<ago(3)};
 const newsAt=d=>d?when(d)+' 소식':'날짜 확인 안 됨';
 const dealDay=r=>newest([/^\d{4}-/.test(r[5]||'')?r[5]:/^\d{4} 상반기/.test(r[5]||'')?r[5].slice(0,4)+'-06':/^\d{4} 하반기/.test(r[5]||'')?r[5].slice(0,4)+'-12':'',...textDays(r[3])])||(r[5]?'':urlDay(r[12]));
@@ -245,12 +255,12 @@ function drawBoard(){
    +(rest.length?rest.map(u=>row(u)).join(''):'<p style="padding:12px 0">해당하는 종목이 없습니다.</p>')
    +(bad.length?`<h3>주가를 확인하지 못한 종목</h3><p>${bad.map(u=>esc(u.name)).join(', ')}</p>`:'')+RULE;
 }
-const WAYS=[['유리','▲','up'],['불리','▼','down'],['엇갈림','◆','']];
+const WAYS=[['강한호재','▲▲','up strong'],['호재','▲','up'],['악재','▼','down'],['엇갈림','◆',''],['기대만','○','']];
 const way=w=>{const d=WAYS.find(x=>x[0]===w);return `<span class="way ${d?.[2]||''}">${d?d[1]+' ':''}${esc(w)}</span>`};
 const side=(w,t)=>`<p class="side">${way(w)}<span>${t}</span></p>`;
-// 미국 종목은 평소 하루 움직임 이상, 테마는 평균 1% 이상일 때만 오름 유리·내림 불리, 경쟁 관계는 엇갈림, 약해진 연결은 뺀다
-const usWay=l=>{const c=num(l[8]);return !c||kindOf(l)||!(isTheme(l)?Math.abs(c)>=MOVE:num(l[9])>=1)||/약해짐/.test(l[5])?'':/경쟁/.test(l[4])?'엇갈림':c>0?'유리':'불리'};
-const RULE=`<details class="rule" style="margin-top:22px"><summary>국내 종목과 유·불리는 이렇게 나눕니다</summary><p class="sub" style="padding-bottom:12px"><b>국내</b>(미장 종목 탭에서는 아무 표시 없음)는 사업 연결이 보도나 공시로 확인된 종목입니다.<br><b>사업 연결만 확인</b>은 납품·계약·투자는 확인되지만 주가가 미국을 뚜렷하게 따라 움직이지 않은 종목입니다.<br><b>같은 테마</b>는 납품이나 계약 없이 국내에서 같은 테마나 업종으로 묶이는 종목입니다.<br><b>유리</b>는 호재, <b>불리</b>는 악재라는 뜻입니다. 미국 종목은 평소 하루 움직임 이상, 테마는 대표 종목 평균, 업종은 묶음 상품(ETF)이 1% 이상 움직인 날에만 붙입니다. 경쟁 관계는 엇갈림이며, 사업 연결만 확인과 같은 테마에는 붙이지 않습니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>`;
+// 미국 종목은 평소 하루 움직임 이상, 테마는 평균 1% 이상일 때만 오름 호재·내림 악재, 경쟁 관계는 엇갈림, 약해진 연결은 뺀다
+const usWay=l=>{const c=num(l[8]);return !c||kindOf(l)||!(isTheme(l)?Math.abs(c)>=MOVE:num(l[9])>=1)||/약해짐/.test(l[5])?'':/경쟁/.test(l[4])?'엇갈림':c>0?'호재':'악재'};
+const RULE=`<details class="rule" style="margin-top:22px"><summary>국내 종목과 호재·악재는 이렇게 나눕니다</summary><p class="sub" style="padding-bottom:12px"><b>국내</b>(미장 종목 탭에서는 아무 표시 없음)는 사업 연결이 보도나 공시로 확인된 종목입니다.<br><b>사업 연결만 확인</b>은 납품·계약·투자는 확인되지만 주가가 미국을 뚜렷하게 따라 움직이지 않은 종목입니다.<br><b>같은 테마</b>는 납품이나 계약 없이 국내에서 같은 테마나 업종으로 묶이는 종목입니다.<br><b>호재</b>는 이어진 미국 쪽이 오른 것, <b>악재</b>는 내린 것입니다. 미국 종목은 평소 하루 움직임 이상, 테마는 대표 종목 평균, 업종은 묶음 상품(ETF)이 1% 이상 움직인 날에만 붙입니다. 경쟁 관계는 엇갈림이며, 사업 연결만 확인과 같은 테마에는 붙이지 않습니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>`;
 // 단추를 누르면 열리는 설명: 이 화면의 연결을 먼저, 그 종목의 다른 연결과 정책·발언은 이름만
 const popFor=ns=>{const ls=ns.map(n=>D[2][n]), l0=ls[0], rest=D[2].slice(1).filter(l=>l[2]===l0[2]&&!ls.includes(l)&&!/약해짐/.test(l[5]));
   const po=D[3].slice(1).filter(r=>r[3]===l0[2]&&!(r[0]==='발언'&&stale(r)));
@@ -267,12 +277,17 @@ let dir='',per='';
 function drawTalk(){
   const best=g=>Math.max(...g.map(score));
   const any=D[3].slice(1).filter(r=>r[2]&&(!kind||r[0]===kind||kind===level(score(r)))), some=any.filter(r=>within(newsDay(r),per));
-  countPer('pers',per,p=>group(any.filter(r=>within(newsDay(r),p)),r=>r[1]+'|'+r[2]).length);
-  for(const b of $('dirs').children){const d=WAYS.find(x=>x[0]===b.dataset.w);b.textContent=`${d[1]} ${d[0]} ${some.filter(r=>r[5]===d[0]).length}`}
+  const cnt=l=>group(l,r=>r[1]+'|'+r[2]).length, fill=(id,now,os)=>{$(id).innerHTML=os.map(([v,t])=>`<option value="${v}"${v===now?' selected':''}>${t}</option>`).join('');$(id).classList.toggle('on',now!=='')};
+  fill('per',per,[['','기간 전체'],...[['0','당일'],['3','3일'],['7','일주일']].map(([v,t])=>[v,`${t} ${cnt(any.filter(r=>within(newsDay(r),v)))}건`])]);
+  fill('kind',kind,[['','종류 전체'],['정책','정책'],['발언','발언'],['상','중요도 상']]);
+  fill('dir',dir,[['','호재·악재'],...WAYS.map(([w])=>[w,`${w} ${some.filter(r=>r[5]===w).length}개`])]);
   const sides=g=>WAYS.map(([w])=>[w,g.filter(r=>r[5]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(r=>esc(r[4])).join(', '))).join('');
   const day=g=>newest(g.map(newsDay));
   const gs=group(some.filter(r=>!dir||r[5]===dir),r=>r[1]+'|'+r[2]).map(g=>g.sort((a,b)=>score(b)-score(a))).sort((a,b)=>day(b).localeCompare(day(a))||best(b)-best(a));
-  const item=g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])} · ${esc(newsAt(day(g)))}${fresher(day(g))}</p>${sides(g)}</summary><div class="in">${g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span><p class="sub" style="margin-top:6px">${esc(newsAt(newsDay(r)))}<br>지금: ${esc(r[8])}<br>볼 소식: ${esc(r[9])}</p>${link(r[10])}</div>`).join('')}</div></details>`;
+  // 접힌 줄에도 지금 단계와 다음 날짜를 보인다. 종목마다 단계가 다르면 어느 종목의 단계인지 밝힌다
+  const now=g=>{const r=g[0],many=new Set(g.map(x=>x[8])).size>1,n=g.map(x=>[nextDay(x),x]).filter(x=>x[0]).sort((a,b)=>a[0].localeCompare(b[0]))[0],k=n&&left(n[0]);
+    return `<p class="now">지금${many?`(${esc(r[4])})`:''}: ${esc(r[8].replace(/ ?\([^()]*기준\)/,''))}</p>`+(n?`<p class="now"><b>다음 날짜: ${esc(when(n[0]).replace(today().slice(0,4)+'년 ',''))}${k===null?'':k?` (${k}일 뒤)`:' (오늘)'}</b></p>`:'')};
+  const item=g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])} · ${esc(newsAt(day(g)))}${fresher(day(g))}</p>${now(g)}${sides(g)}</summary><div class="in">${g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span><p class="sub" style="margin-top:6px">${esc(newsAt(newsDay(r)))}<br>지금: ${esc(r[8])}<br>볼 소식: ${esc(r[9])}</p>${link(r[10])}</div>`).join('')}</div></details>`;
   const cut=ago(3), fresh=gs.filter(g=>day(g)>=cut), old=gs.filter(g=>day(g)&&day(g)<cut), none=!fresh.length;
   $('talk').innerHTML=gs.length?`<p class="sub" style="margin:10px 0 0">${none?'최근 3개월 안에 나온 소식이 없습니다.':`${per===''?'최근 3개월':per==='0'?'오늘 나온':per==='3'?'최근 3일':'최근 일주일'} 소식 ${fresh.length}건, 새 소식부터`}</p>`+fresh.map(item).join('')
     +fold('날짜를 확인하지 못한 소식',gs.filter(g=>!day(g)),item,none)
@@ -335,11 +350,11 @@ async function load(){
 const tabs=[0,1,2,3];
 tabs.forEach(i=>$('t'+i).onclick=()=>{tabs.forEach(j=>{$('p'+j).hidden=i!==j;$('t'+j).setAttribute('aria-selected',i===j)});scrollTo(0,0)});
 $('board').onclick=$('stock').onclick=pick;
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;for(const c of $('chips').children)c.setAttribute('aria-pressed',c===b);if(D)drawTalk()};
-$('dirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;dir=dir===b.dataset.w?'':b.dataset.w;for(const c of $('dirs').children)c.setAttribute('aria-pressed',c.dataset.w===dir);if(D)drawTalk()};
+$('per').onchange=e=>{per=e.target.value;if(D)drawTalk()};
+$('kind').onchange=e=>{kind=e.target.value;if(D)drawTalk()};
+$('dir').onchange=e=>{dir=e.target.value;if(D)drawTalk()};
 $('dkinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;dkind=b.dataset.k;for(const c of $('dkinds').children)c.setAttribute('aria-pressed',c===b);if(D)drawDeal()};
 $('ddirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;ddir=ddir===b.dataset.w?'':b.dataset.w;for(const c of $('ddirs').children)c.setAttribute('aria-pressed',c.dataset.w===ddir);if(D)drawDeal()};
-$('pers').onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;per=b.dataset.p;drawTalk()};
 $('dpers').onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;dper=b.dataset.p;drawDeal()};
 $('again').onclick=load;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
