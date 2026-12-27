@@ -38,6 +38,10 @@ p{margin:0}
 .top{background:var(--card);border-radius:16px;padding:18px 16px}
 .fig{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:14px}
 .fig b{display:block;font-size:24px;line-height:1.2}
+.idx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.idx div{background:var(--card);border-radius:14px;padding:11px 14px}
+.idx b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}
+.st{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
 .up{color:var(--up)}.down{color:var(--down)}
 details{border-bottom:1px solid var(--line)}
 summary{list-style:none;cursor:pointer;padding:12px 0;min-height:44px}
@@ -95,7 +99,7 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <div id="app"><p id="when" role="status">알림표를 불러오고 있습니다.</p>
 <div id="note" hidden></div>
 <nav role="tablist">
-<button role="tab" id="t0" aria-controls="p0" aria-selected="true">알림판</button>
+<button role="tab" id="t0" aria-controls="p0" aria-selected="true">미장 시황</button>
 <button role="tab" id="t1" aria-controls="p1" aria-selected="false">국내 연관주</button>
 <button role="tab" id="t2" aria-controls="p2" aria-selected="false">정책·발언</button>
 <button role="tab" id="t3" aria-controls="p3" aria-selected="false">계약</button>
@@ -168,7 +172,29 @@ let D=null,kind='',busy=false,last=0;
 
 const usLink=l=>`<div class="k"><div class="r"><strong>${esc(l[3])}</strong>${usWay(l)?way(usWay(l)):''}<span class="sub">국내 하루</span>${pct(l[12])}</div><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`;
 
+// 미장 시황: 마지막 거래일 값이 있는 종목만 써서 테마마다 단순 평균. 1% 이상이면 움직인 테마
+const MOVE=1, avgText=n=>(n>0?'+':'')+n.toFixed(2)+'%';
+function market(){
+  const rows=(D[5]||[]).slice(1).filter(r=>r[0]&&r[2]);
+  if(!rows.length)return null;
+  const at=rows.map(r=>(r[5]||'').slice(0,10)).sort().pop();
+  const ok=r=>num(r[4])!==null&&(r[5]||'').slice(0,10)===at;
+  const themes=group(rows.filter(r=>r[0]!=='지수'),r=>r[0]).map(g=>{const a=g.filter(ok).sort((x,y)=>num(y[4])-num(x[4]));
+    return{name:g[0][0],a,bad:g.filter(r=>!ok(r)),avg:a.length>1?a.reduce((t,r)=>t+num(r[4]),0)/a.length:null}});
+  return{index:rows.filter(r=>r[0]==='지수').map(r=>({name:r[2],val:r[3],chg:ok(r)?r[4]:''})),themes:themes.filter(t=>t.avg!==null).sort((x,y)=>y.avg-x.avg),none:themes.filter(t=>t.avg===null)};
+}
+const themeRow=t=>{const up=t.a.filter(r=>num(r[4])>0).length,down=t.a.filter(r=>num(r[4])<0).length,big=t.avg>0?t.a[0]:t.a[t.a.length-1];
+  const kr=group(D[2].slice(1).filter(l=>t.a.some(r=>r[1]===l[0])),l=>l[2]).map(g=>g[0]);
+  return `<details><summary><div class="r more"><strong>${esc(t.name)}</strong>${pct(avgText(t.avg))}</div><p class="sub">${t.a.length}개 중 ${up}개 오름, ${down}개 내림 · 가장 크게 ${esc(big[2])} ${esc(big[4])}</p></summary><div class="in"><div class="k">${t.a.map(r=>`<div class="st"><span>${esc(r[2])}</span>${pct(r[4])}</div>`).join('')}${t.bad.length?`<p class="sub">확인 안 되어 평균에서 뺀 종목: ${t.bad.map(r=>esc(r[2])).join(', ')}</p>`:''}</div>${kr.length?`<div class="k"><p class="sub">연결표에 있는 국내 종목과 국내 하루 변동</p>${kr.map(l=>`<div class="st"><span>${esc(l[3])} <span class="sub">${esc(l[1])}</span></span>${pct(l[12])}</div>`).join('')}</div>`:''}</div></details>`};
+function themeList(m){
+  const hot=m.themes.filter(t=>Math.abs(t.avg)>=MOVE), calm=m.themes.filter(t=>Math.abs(t.avg)<MOVE);
+  return `<h3>그날 움직인 테마</h3><p class="sub">대표 종목의 평균 등락률이 ${MOVE}% 이상인 테마입니다. 누르면 종목별 등락률이 열립니다.</p>`
+   +(hot.length?hot.map(themeRow).join(''):'<p style="padding:12px 0">평균 1% 이상 움직인 테마가 없습니다.</p>')
+   +fold('작게 움직인 테마',calm,themeRow)
+   +(m.none.length?`<p class="sub" style="margin-top:10px">확인하지 못한 테마: ${m.none.map(t=>esc(t.name)).join(', ')}</p>`:'');
+}
 function drawBoard(){
+  const m=market();
   const us=D[1].slice(1).filter(r=>r[0]&&r[9]!=='참고용').map(r=>({r,name:r[1],chg:r[3],lim:num(r[6]),x:num(r[7]),near:num(r[3])===null||!num(r[6])?null:Math.abs(num(r[3]))/num(r[6])*100}));
   const hot=us.filter(u=>u.r[8]==='알림').sort((a,b)=>b.x-a.x);
   const bad=us.filter(u=>u.near===null||u.r[8]==='주가 확인 안 됨');
@@ -176,10 +202,11 @@ function drawBoard(){
   const ties=u=>D[2].slice(1).filter(l=>l[0]===u.r[0]).map(usLink).join('');
   const row=(u,open)=>`<details${open?' open':''}><summary><div class="r more"><strong>${esc(u.name)}</strong>${pct(u.chg)}</div><div class="bar ${tone(u.chg)}"><i style="width:${Math.min(100,u.near).toFixed(1)}%"></i></div><p class="sub">알림 기준 ${esc(u.r[6])} · 평소의 ${esc(u.r[7])}</p></summary><div class="in">${ties(u)}</div></details>`;
   const n=rest[0], spy=D[1].find(r=>r[9]==='참고용');
-  const title=hot.length?`${hot.length}개 종목이 기준을 넘었습니다`:'기준을 넘은 종목이 없습니다';
-  $('board').innerHTML=`<div class="top"><h2>${title}</h2><div class="fig"><p><span class="sub">미국 시장 전체</span>${pct(D[0][2]?.[1]??spy?.[3])}</p>${!hot.length&&n?`<p><span class="sub">기준에 가장 가까운 종목</span><b>${esc(n.name)} <span class="${tone(n.chg)}">${esc(n.chg)}</span></b></p>`:''}</div></div>`
+  const title=hot.length?`${hot.length}개 종목이 알림 기준을 넘었습니다`:'알림 기준을 넘은 종목이 없습니다';
+  $('board').innerHTML=(m?`<div class="idx">${m.index.map(x=>`<div><span class="sub">${esc(x.name)}</span>${pct(x.chg)}<span class="sub">${esc(x.val)}</span></div>`).join('')}</div>`:'')+`<div class="top"><h2>${title}</h2><div class="fig">${m?'':`<p><span class="sub">미국 시장 전체</span>${pct(D[0][2]?.[1]??spy?.[3])}</p>`}${!hot.length&&n?`<p><span class="sub">기준에 가장 가까운 종목</span><b>${esc(n.name)} <span class="${tone(n.chg)}">${esc(n.chg)}</span></b></p>`:''}</div></div>`
    +hot.slice(0,5).map(u=>`<div class="hot">${row(u,true)}</div>`).join('')
    +(hot.length>5?`<h3>기준을 넘은 다른 종목</h3>${hot.slice(5).map(u=>row(u)).join('')}`:'')
+   +(m?themeList(m):'')
    +`<h3>기준까지 얼마나 가까운가</h3><p class="sub">막대가 끝까지 차면 알림입니다. 종목을 누르면 국내 연관주가 열립니다.</p>`
    +rest.map(u=>row(u)).join('')
    +(bad.length?`<h3>주가를 확인하지 못한 종목</h3><p>${bad.map(u=>esc(u.name)).join(', ')}</p>`:'');
