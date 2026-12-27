@@ -42,7 +42,6 @@ p{margin:0}
 .idx div{background:var(--card);border-radius:14px;padding:11px 14px}
 .idx b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}
 .kr{margin-top:6px}
-.map{display:block;text-align:center;margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--bolt);font-weight:600;text-decoration:none}
 .st{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
 .up{color:var(--up)}.down{color:var(--down)}
 details{border-bottom:1px solid var(--line)}
@@ -198,22 +197,19 @@ const line=r=>`<div class="st"><span>${esc(r[2])}</span>${pct(r[4])}</div>`;
 const money=(a,won)=>{const w=won?a*won/10000:0;return `거래대금 ${a>=10?a.toFixed(0):a.toFixed(1)}억 달러${w?` (약 ${w>=1?w.toFixed(1)+'조':(Math.round(w*100)*100).toLocaleString('ko-KR')+'억'}원)`:''}`};
 const bigRow=(x,m)=>`<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${money(x.amt,m.won)}</p>${krLine(krNames([x.code]),'국내 연관주 확인 전')}</div>`;
 function wideList(m){
-  const up=m.sector.filter(r=>num(r[4])>0), hot=up.filter(r=>num(r[4])>=MOVE), calm=up.filter(r=>num(r[4])<MOVE);
+  const hot=m.sector.filter(r=>num(r[4])>=MOVE);
   return (m.sector.length?`<h3>테마 밖에서 오른 업종</h3><p class="sub">위 테마에 없는 업종 ${m.sector.length}개를 묶음 상품(ETF)으로 훑어 ${MOVE}% 이상 오른 것입니다.</p>`
     +(hot.length?`<div class="k">${hot.map(line).join('')}</div>`:`<p style="padding:12px 0">${MOVE}% 이상 오른 업종이 없습니다.</p>`)
-    +(calm.length?`<details class="old"><summary><div class="r more"><strong>조금 오른 업종</strong><span class="sub">${calm.length}개</span></div></summary><div class="in">${calm.map(line).join('')}</div></details>`:'')
     +(m.lost.length?`<p class="sub" style="margin-top:10px">확인하지 못한 업종: ${m.lost.map(r=>esc(r[2])).join(', ')}</p>`:''):'')
    +`<h3>크게 오른 종목</h3>`+(!m.big?'<p style="padding:12px 0">거래대금 자료를 읽지 못해 이번에는 보여 드리지 못합니다.</p>':
     `<p class="sub">미국 대형주와 테마 대표 종목 ${m.count??''}개 가운데 ${BIG}% 이상 오르고 거래대금이 ${m.min}억 달러 이상인 종목입니다.</p>`
    +(m.big.length?m.big.slice(0,8).map(x=>bigRow(x,m)).join('')+(m.big.length>8?`<details class="old"><summary><div class="r more"><strong>더 보기</strong><span class="sub">${m.big.length-8}개</span></div></summary><div class="in">${m.big.slice(8).map(x=>bigRow(x,m)).join('')}</div></details>`:''):`<p style="padding:12px 0">해당하는 종목이 없습니다.</p>`));
 }
 function themeList(m){
-  const up=m.themes.filter(t=>t.avg>0), hot=up.filter(t=>t.avg>=MOVE), calm=up.filter(t=>t.avg<MOVE);
+  const hot=m.themes.filter(t=>t.avg>=MOVE);
   return `<h3>그날 오른 테마</h3><p class="sub">테마 ${m.themes.length+m.none.length}개 가운데 대표 종목이 평균 ${MOVE}% 이상 오른 테마와 이어진 국내 종목입니다.</p>`
    +(hot.length?hot.slice(0,8).map(themeRow).join('')+fold('오른 테마 더 보기',hot.slice(8),themeRow):`<p style="padding:12px 0">평균 ${MOVE}% 이상 오른 테마가 없습니다.</p>`)
-   +fold('조금 오른 테마',calm,themeRow)
-   +(m.none.length?`<p class="sub" style="margin-top:10px">확인하지 못한 테마: ${m.none.map(t=>esc(t.name)).join(', ')}</p>`:'')
-   +'<a class="map" href="https://finviz.com/map?t=themes" target="_blank" rel="noopener">핀비즈 테마 지도 열기</a>';
+   +(m.none.length?`<p class="sub" style="margin-top:10px">확인하지 못한 테마: ${m.none.map(t=>esc(t.name)).join(', ')}</p>`:'');
 }
 function drawBoard(){
   const m=market();
