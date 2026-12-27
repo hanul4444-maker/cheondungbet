@@ -28,7 +28,7 @@ button{cursor:pointer}
 #when{margin:8px 0 14px;color:var(--dim);font-size:14px}
 #note{background:var(--warn);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}
 #note a{color:var(--bolt)}
-nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0 -16px 16px;padding:0 16px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0 -16px 16px;padding:0 16px}
 nav button{min-height:48px;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);font-weight:500;padding:0}
 nav [aria-selected=true]{color:var(--ink);border-color:var(--bolt);font-weight:700}
 h2{font-size:25px;line-height:1.25;margin:0 0 6px}
@@ -94,6 +94,7 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <button role="tab" id="t0" aria-controls="p0" aria-selected="true">알림판</button>
 <button role="tab" id="t1" aria-controls="p1" aria-selected="false">국내 연관주</button>
 <button role="tab" id="t2" aria-controls="p2" aria-selected="false">정책·발언</button>
+<button role="tab" id="t3" aria-controls="p3" aria-selected="false">계약</button>
 </nav>
 <main>
 <section id="p0" role="tabpanel" aria-labelledby="t0"><div id="board"></div></section>
@@ -107,6 +108,11 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <div class="chips ways" id="dirs"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
 <details class="rule"><summary>유·불리와 중요도는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px"><b>유·불리</b>는 그 소식이 회사 사업에 도움이 되는지, 부담이 되는지를 알림표에 적어 둔 것입니다. 좋은 점과 나쁜 점이 함께 있으면 엇갈림입니다.<br><b>중요도</b>는 알림표에 적힌 내용으로 점수를 매깁니다. 근거가 확인이면 2점, 보도면 1점, 기대나 테마면 0점입니다. 이미 시행·진행 중이면 1점, 금액이나 비율 숫자가 있으면 1점을 더합니다. 3점 이상이 상, 2점이 중, 나머지가 하입니다.<br>둘 다 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="talk"></div></section>
+<section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+<div class="chips" id="dkinds"><button type="button" data-k="" aria-pressed="true">전체</button><button type="button" data-k="국가 간" aria-pressed="false">국가 간</button><button type="button" data-k="기업 간" aria-pressed="false">기업 간</button><button type="button" data-k="본계약" aria-pressed="false">본계약만</button></div>
+<div class="chips ways" id="ddirs"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
+<details class="rule"><summary>계약 단계는 이런 뜻입니다</summary><p class="sub" style="padding-bottom:12px"><b>본계약</b>은 정식으로 맺은 계약입니다.<br><b>기본·예약계약</b>은 큰 틀이나 물량을 먼저 잡아 둔 것으로, 실제 주문은 따로 나옵니다.<br><b>양해각서</b>는 협력하자는 약속이며 아직 확정된 매출이 아닙니다.<br><b>축소·종료</b>는 계약이 줄었거나 끝난 것입니다.<br>유·불리는 그 계약이 국내 회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<div id="deal"></div></section>
 </main>
 <footer>
 <p>오름은 빨강, 내림은 파랑입니다. 주가는 구글 금융 자료이며 최대 20분 늦을 수 있습니다. 매수·매도 신호가 아닌 확인용 화면입니다.</p>
@@ -180,11 +186,21 @@ function drawTalk(){
   const gs=group(some.filter(r=>!dir||r[5]===dir),r=>r[1]+'|'+r[2]).map(g=>g.sort((a,b)=>score(b)-score(a))).sort((a,b)=>best(b)-best(a));
   $('talk').innerHTML=gs.map(g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])}</p>${sides(g)}</summary><div class="in">${g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span><p class="sub" style="margin-top:6px">지금: ${esc(r[8])}<br>볼 소식: ${esc(r[9])}</p>${link(r[10])}</div>`).join('')}</div></details>`).join('')||'<p style="padding:20px 0">고르신 조건에 맞는 소식이 없습니다.</p>';
 }
-function draw(){drawBoard();drawKr();drawTalk()}
+let dkind='',ddir='';
+// 계약 탭 칸: 구분,맺은 쪽,상대,내용,금액,체결일,단계,코드,국내 종목,방향,볼 소식,확인 정도,출처
+const when=s=>{const m=/^(\d{4})-(\d\d)(?:-(\d\d))?$/.exec(s||'');return m?`${m[1]}년 ${+m[2]}월${m[3]?` ${+m[3]}일`:''}`:s?s.replace(/^(\d{4}) /,'$1년 '):'날짜 확인 안 됨'};
+function drawDeal(){
+  const some=(D[4]||[]).slice(1).filter(r=>r[3]&&(!dkind||r[0]===dkind||r[6]===dkind));
+  const all=group(some,r=>r[1]+'|'+r[2]+'|'+r[3]);
+  for(const b of $('ddirs').children){const d=WAYS.find(x=>x[0]===b.dataset.w);b.textContent=`${d[1]} ${d[0]} ${all.filter(g=>g.some(r=>r[9]===d[0])).length}`}
+  const gs=all.filter(g=>!ddir||g.some(r=>r[9]===ddir)).sort((a,b)=>(b[0][5]||'').localeCompare(a[0][5]||''));
+  $('deal').innerHTML=(gs.length?`<p class="sub" style="margin:10px 0 0">${gs.length}건, 최근에 맺은 순서</p>`:'')+gs.map(g=>{const r=g[0];return `<details><summary><div class="r more"><strong>${esc(r[1])} · ${esc(r[2])}</strong><span class="lv"${r[6]==='본계약'?' data-l="상"':''}>${esc(r[6])}</span></div><p>${esc(r[3])}</p><p class="sub">${esc(r[4])} · ${esc(when(r[5]))}</p>${WAYS.map(([w])=>[w,g.filter(x=>x[9]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>esc(x[8])).join(', '))).join('')}</summary><div class="in"><div class="k"><p>볼 소식: ${esc(r[10])}</p><span class="tag">${esc(r[0])}</span><span class="tag">${esc(r[11])}</span><br>${link(r[12])}</div></div></details>`}).join('')||'<p style="padding:20px 0">고르신 조건에 맞는 계약이 없습니다.</p>';
+}
+function draw(){drawBoard();drawKr();drawTalk();drawDeal()}
 function say(t){$('note').hidden=!t;$('note').textContent=t}
 const stamp=ms=>new Date(ms).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
 
-const LISTS=['board','kr','talk'], KEY='summary strong';
+const LISTS=['board','kr','talk','deal'], KEY='summary strong';
 function redraw(){ // 새로 그려도 펼쳐 둔 종목은 그대로 둔다
   const open=LISTS.map(i=>new Set([...$(i).querySelectorAll('details[open]')].map(d=>d.querySelector(KEY).textContent)));
   draw();
@@ -218,12 +234,14 @@ async function load(){
   $('when').textContent=D?`미국 ${day(D[0][1]?.[1])||'거래일 확인 안 됨'} 거래 기준 · ${stamp(last)}에 읽음`:'아직 읽은 자료가 없습니다.';
   busy=false;$('again').disabled=false;$('again').textContent='새로고침';
 }
-const tabs=[0,1,2];
+const tabs=[0,1,2,3];
 tabs.forEach(i=>$('t'+i).onclick=()=>{tabs.forEach(j=>{$('p'+j).hidden=i!==j;$('t'+j).setAttribute('aria-selected',i===j)});scrollTo(0,0)});
 $('q').oninput=()=>D&&drawKr();
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;for(const c of $('chips').children)c.setAttribute('aria-pressed',c===b);if(D)drawTalk()};
 $('dirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;dir=dir===b.dataset.w?'':b.dataset.w;for(const c of $('dirs').children)c.setAttribute('aria-pressed',c.dataset.w===dir);if(D)drawTalk()};
 $('kdirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;kdir=kdir===b.dataset.w?'':b.dataset.w;for(const c of $('kdirs').children)c.setAttribute('aria-pressed',c.dataset.w===kdir);if(D)drawKr()};
+$('dkinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;dkind=b.dataset.k;for(const c of $('dkinds').children)c.setAttribute('aria-pressed',c===b);if(D)drawDeal()};
+$('ddirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;ddir=ddir===b.dataset.w?'':b.dataset.w;for(const c of $('ddirs').children)c.setAttribute('aria-pressed',c.dataset.w===ddir);if(D)drawDeal()};
 $('again').onclick=load;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
 load();
