@@ -42,6 +42,11 @@ p{margin:0}
 .idx div{background:var(--card);border-radius:14px;padding:11px 14px}
 .idx b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}
 .kr{margin-top:6px}
+.nm{display:inline-block;min-height:40px;margin:4px 6px 0 0;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:none}
+.nm[aria-expanded=true]{border-color:var(--bolt);color:var(--bolt);font-weight:700}
+.pop{border-left:3px solid var(--bolt);margin-top:10px;padding-left:12px}
+.pop>div+div{margin-top:12px}
+.pop a{padding-bottom:0}
 .st{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
 .up{color:var(--up)}.down{color:var(--down)}
 details{border-bottom:1px solid var(--line)}
@@ -71,8 +76,6 @@ summary::-webkit-details-marker{display:none}
 .old>details:last-child{border:0}
 .rule summary{color:var(--bolt);font-size:15px}
 .k a{display:inline-block;color:var(--bolt);padding:10px 14px 4px 0;font-size:15px}
-#q{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
-#q::placeholder{color:var(--dim)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .chips button{min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--line);background:none}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
@@ -100,18 +103,15 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <div id="app"><p id="when" role="status">알림표를 불러오고 있습니다.</p>
 <div id="note" hidden></div>
 <nav role="tablist">
-<button role="tab" id="t0" aria-controls="p0" aria-selected="true">미장 시황</button>
-<button role="tab" id="t1" aria-controls="p1" aria-selected="false">국내 연관주</button>
+<button role="tab" id="t0" aria-controls="p0" aria-selected="true">미장 테마</button>
+<button role="tab" id="t1" aria-controls="p1" aria-selected="false">미장 종목</button>
 <button role="tab" id="t2" aria-controls="p2" aria-selected="false">정책·발언</button>
 <button role="tab" id="t3" aria-controls="p3" aria-selected="false">계약</button>
 </nav>
 <main>
 <section id="p0" role="tabpanel" aria-labelledby="t0"><div id="board"></div></section>
 <section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
-<input id="q" type="search" placeholder="종목 이름 찾기 (예: 삼성전자)" aria-label="종목 이름 찾기" autocomplete="off">
-<div class="chips ways" id="kdirs" style="margin-top:12px"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
-<details class="rule"><summary>유·불리는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px">유리는 호재, 불리는 악재라는 뜻입니다.<br><b>미국 종목</b>은 마지막 거래일에 평소 하루 움직임 이상으로 올랐으면 유리, 내렸으면 불리로 봅니다. 그보다 작게 움직인 날에는 표시하지 않습니다. <b>테마</b>는 대표 종목 평균이, <b>업종</b>은 묶음 상품(ETF)이 1% 이상 움직인 날에만 표시합니다. <b>사업 연결만 확인</b>은 납품·계약·투자는 확인되지만 주가가 미국 테마를 뚜렷하게 따라 움직이지 않은 종목이라 유·불리를 표시하지 않습니다. <b>같은 테마</b>는 납품이나 계약 없이 국내에서 같은 테마나 업종으로 묶이는 종목이라 역시 표시하지 않습니다. 경쟁 관계는 엇갈림으로 두고, 약해진 연결은 표시하지 않습니다.<br><b>정책·발언</b>은 알림표에 적어 둔 유·불리입니다. 3개월 넘은 발언은 유·불리 개수에서 뺍니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
-<div id="kr"></div></section>
+<div id="stock"></div></section>
 <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
 <div class="chips" id="pers"><button type="button" data-p="" aria-pressed="true">기간 전체</button><button type="button" data-p="0" aria-pressed="false">당일</button><button type="button" data-p="3" aria-pressed="false">3일</button><button type="button" data-p="7" aria-pressed="false">일주일</button></div>
 <div class="chips" id="chips"><button type="button" id="c0" data-k="" aria-pressed="true">전체</button><button type="button" id="c1" data-k="정책" aria-pressed="false">정책</button><button type="button" id="c2" data-k="발언" aria-pressed="false">발언</button><button type="button" id="c3" data-k="상" aria-pressed="false">중요도 상</button></div>
@@ -193,25 +193,29 @@ function market(){
 const isTheme=l=>l[0]==='테마'||l[0]==='업종', usName=l=>l[1]+(isTheme(l)&&!/유가|가격/.test(l[1])?' '+l[0]:'');
 // 연결의 세기: 0 확인된 연결, 1 사업 연결만 확인(주가는 따라 움직이지 않음), 2 국내에서 같은 테마로 묶일 뿐인 종목
 const kindOf=l=>/같은 테마/.test(l[5])?2:/사업 연결만/.test(l[5])?1:0, KINDS=['국내','국내 · 사업 연결만 확인','국내 · 같은 테마'];
+// 국내 종목 단추: 누르면 그 연결의 이유와 출처를 카드 안에 연다. data-r은 연결표의 줄 번호
+const names=gs=>gs.map(g=>`<button type="button" class="nm" aria-expanded="false" data-r="${g.map(l=>D[2].indexOf(l)).join()}">${esc(g[0][3])}</button>`).join('');
 const krLine=(codes,theme)=>{
   const ls=D[2].slice(1).filter(l=>(codes.includes(l[0])||(theme&&isTheme(l)&&l[1]===theme))&&!/약해짐/.test(l[5]));
-  const best=group(ls,l=>l[2]).map(g=>[Math.min(...g.map(kindOf)),g[0][3]]);
-  return KINDS.map((k,i)=>[k,best.filter(b=>b[0]===i)]).filter(x=>x[1].length).map(([k,b])=>`<p class="kr"><span class="sub">${k}</span> ${b.map(x=>esc(x[1])).join(', ')}</p>`).join('')};
+  const best=group(ls,l=>l[2]).map(g=>[Math.min(...g.map(kindOf)),g]);
+  return KINDS.map((k,i)=>[k,best.filter(b=>b[0]===i)]).filter(x=>x[1].length).map(([k,b])=>`<div class="kr"><span class="sub">${k}</span><br>${names(b.map(x=>x[1]))}</div>`).join('')};
 const themeRow=t=>{const up=t.a.filter(r=>num(r[4])>0).length;
   return `<div class="k"><div class="r"><strong>${esc(t.name)}</strong>${pct(avgText(t.avg))}</div><p class="sub">${t.a.length}개 중 ${up}개 오름 · 가장 크게 ${esc(t.a[0][2])} ${esc(t.a[0][4])}</p>${krLine(t.a.map(r=>r[1]),t.name)}</div>`};
 const money=(a,won)=>{const w=won?a*won/10000:0;return `거래대금 ${a>=10?a.toFixed(0):a.toFixed(1)}억 달러${w?` (약 ${w>=1?w.toFixed(1)+'조':(Math.round(w*100)*100).toLocaleString('ko-KR')+'억'}원)`:''}`};
 // 그 종목과 직접 이어진 국내 종목이 없으면, 같은 테마에 이어진 종목임을 밝히고 보여 준다
 const themeKr=t=>{const cs=(D[5]||[]).filter(r=>r[0]===t).map(r=>r[1]);
-  const ns=group(D[2].slice(1).filter(l=>(isTheme(l)?l[1]===t:cs.includes(l[0]))&&!/약해짐/.test(l[5])),l=>l[2]).map(g=>esc(g[0][3]));
+  const ns=group(D[2].slice(1).filter(l=>(isTheme(l)?l[1]===t:cs.includes(l[0]))&&!/약해짐/.test(l[5])),l=>l[2]);
   const up=(D[5]||[]).some(r=>r[0]==='업종'&&r[2]===t)?'업종':'테마';
-  return ns.length?`<p class="kr"><span class="sub">직접 연결 확인 전 · ${esc(t)} ${up}의 국내 종목</span> ${ns.join(', ')}</p>`:''};
+  return ns.length?`<div class="kr"><span class="sub">직접 연결 확인 전 · ${esc(t)} ${up}의 국내 종목</span><br>${names(ns)}</div>`:''};
 const bigRow=(x,m)=>`<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${money(x.amt,m.won)}</p>${(krLine([x.code])||themeKr(x.kind)||'<p class="sub">국내 연관주 확인 전</p>')}</div>`;
-function wideList(m){
+function sectorList(m){
   const hot=m.sector.filter(r=>num(r[4])>=MOVE);
   return (m.sector.length?`<h3>테마 밖에서 오른 업종</h3><p class="sub">위 테마에 없는 업종 ${m.sector.length}개를 묶음 상품(ETF)으로 훑어 ${MOVE}% 이상 오른 것과 이어진 국내 종목입니다.</p>`
     +(hot.length?hot.map(r=>`<div class="k"><div class="r"><strong>${esc(r[2])}</strong>${pct(r[4])}</div>${krLine([],r[2])}</div>`).join(''):`<p style="padding:12px 0">${MOVE}% 이상 오른 업종이 없습니다.</p>`)
-    +(m.lost.length?`<p class="sub" style="margin-top:10px">확인하지 못한 업종: ${m.lost.map(r=>esc(r[2])).join(', ')}</p>`:''):'')
-   +`<h3>크게 오른 종목</h3>`+(!m.big?'<p style="padding:12px 0">거래대금 자료를 읽지 못해 이번에는 보여 드리지 못합니다.</p>':
+    +(m.lost.length?`<p class="sub" style="margin-top:10px">확인하지 못한 업종: ${m.lost.map(r=>esc(r[2])).join(', ')}</p>`:''):'');
+}
+function bigList(m){
+  return `<h3>크게 오른 종목</h3>`+(!m.big?'<p style="padding:12px 0">거래대금 자료를 읽지 못해 이번에는 보여 드리지 못합니다.</p>':
     `<p class="sub">미국 대형주와 테마 대표 종목 ${m.count??''}개 가운데 ${BIG}% 이상 오르고 거래대금이 ${m.min}억 달러 이상인 종목입니다.</p>`
    +(m.big.length?m.big.slice(0,8).map(x=>bigRow(x,m)).join('')+(m.big.length>8?`<details class="old"><summary><div class="r more"><strong>더 보기</strong><span class="sub">${m.big.length-8}개</span></div></summary><div class="in">${m.big.slice(8).map(x=>bigRow(x,m)).join('')}</div></details>`:''):`<p style="padding:12px 0">해당하는 종목이 없습니다.</p>`));
 }
@@ -230,34 +234,35 @@ function drawBoard(){
   const ties=u=>D[2].slice(1).filter(l=>l[0]===u.r[0]).map(usLink).join('');
   const row=(u,open)=>`<details${open?' open':''}><summary><div class="r more"><strong>${esc(u.name)}</strong>${pct(u.chg)}</div><div class="bar ${tone(u.chg)}"><i style="width:${Math.min(100,u.near).toFixed(1)}%"></i></div><p class="sub">알림 기준 ${esc(u.r[6])} · 평소의 ${esc(u.r[7])}</p></summary><div class="in">${ties(u)}</div></details>`;
   const spy=D[1].find(r=>r[9]==='참고용');
-  $('board').innerHTML=(m?`<div class="idx">${m.index.map(x=>`<div><span class="sub">${esc(x.name)}</span>${pct(x.chg)}<span class="sub">${esc(x.val)}</span></div>`).join('')}</div>`:'')+(hot.length||!m?`<div class="top">${hot.length?`<h2>${hot.length}개 종목이 알림 기준을 넘었습니다</h2>`:''}${m?'':`<div class="fig"><p><span class="sub">미국 시장 전체</span>${pct(D[0][2]?.[1]??spy?.[3])}</p></div>`}</div>`:'')
+  const none='<p style="padding:12px 0">미장 시황 자료를 읽지 못했습니다. 잠시 뒤 새로고침을 눌러 주십시오.</p>';
+  $('board').innerHTML=m?`<div class="idx">${m.index.map(x=>`<div><span class="sub">${esc(x.name)}</span>${pct(x.chg)}<span class="sub">${esc(x.val)}</span></div>`).join('')}</div>`+themeList(m)+sectorList(m)+RULE
+    :`<div class="top"><div class="fig"><p><span class="sub">미국 시장 전체</span>${pct(D[0][2]?.[1]??spy?.[3])}</p></div></div>${none}`;
+  $('stock').innerHTML=(hot.length?`<div class="top"><h2>${hot.length}개 종목이 알림 기준을 넘었습니다</h2></div>`:'')
    +hot.slice(0,5).map(u=>`<div class="hot">${row(u,true)}</div>`).join('')
    +(hot.length>5?`<h3>기준을 넘은 다른 종목</h3>${hot.slice(5).map(u=>row(u)).join('')}`:'')
-   +(m?themeList(m)+wideList(m):'')
-   +`<h3>기준까지 얼마나 가까운가</h3><p class="sub">막대가 끝까지 차면 알림입니다. 종목을 누르면 국내 연관주가 열립니다.</p>`
+   +(m?bigList(m):none)
+   +`<h3>기준까지 얼마나 가까운가</h3><p class="sub">막대가 끝까지 차면 알림입니다. 종목을 누르면 이어진 국내 종목이 열립니다.</p>`
    +rest.map(u=>row(u)).join('')
-   +(bad.length?`<h3>주가를 확인하지 못한 종목</h3><p>${bad.map(u=>esc(u.name)).join(', ')}</p>`:'');
+   +(bad.length?`<h3>주가를 확인하지 못한 종목</h3><p>${bad.map(u=>esc(u.name)).join(', ')}</p>`:'')+RULE;
 }
 const WAYS=[['유리','▲','up'],['불리','▼','down'],['엇갈림','◆','']];
 const way=w=>{const d=WAYS.find(x=>x[0]===w);return `<span class="way ${d?.[2]||''}">${d?d[1]+' ':''}${esc(w)}</span>`};
 const side=(w,t)=>`<p class="side">${way(w)}<span>${t}</span></p>`;
-let kdir='';
 // 미국 종목은 평소 하루 움직임 이상, 테마는 평균 1% 이상일 때만 오름 유리·내림 불리, 경쟁 관계는 엇갈림, 약해진 연결은 뺀다
 const usWay=l=>{const c=num(l[8]);return !c||kindOf(l)||!(isTheme(l)?Math.abs(c)>=MOVE:num(l[9])>=1)||/약해짐/.test(l[5])?'':/경쟁/.test(l[4])?'엇갈림':c>0?'유리':'불리'};
-const signs=g=>g.map(a=>a.us?{w:usWay(a.us),t:esc(usName(a.us))+' '+pct(a.us[8])}:{w:a.po[0]==='발언'&&stale(a.po)?'':a.po[5],t:esc(a.po[2])}).filter(x=>x.w);
-function drawKr(){
-  const q=$('q').value.trim().toLowerCase();
-  const all=[...D[2].slice(1).filter(r=>r[2]).map(r=>({code:r[2],name:r[3],us:r})),...D[3].slice(1).filter(r=>r[3]).map(r=>({code:r[3],name:r[4],po:r}))];
-  const found=group(all,a=>a.code).map(g=>({g,name:g[0].name,px:g.find(a=>a.us)?.us,sg:signs(g)}))
-    .filter(o=>!q||o.g.some(a=>(a.name+' '+(a.us?usName(a.us):a.po[2]+a.po[1])).toLowerCase().includes(q)));
-  for(const b of $('kdirs').children){const d=WAYS.find(x=>x[0]===b.dataset.w);b.textContent=`${d[1]} ${d[0]} ${found.filter(o=>o.sg.some(x=>x.w===d[0])).length}`}
-  const gs=found.filter(o=>!kdir||o.sg.some(x=>x.w===kdir))
-    .sort((a,b)=>b.g.length-a.g.length||a.name.localeCompare(b.name,'ko'));
-  $('kr').innerHTML=`<p class="sub" style="margin:10px 0 0">${gs.length}개 종목, 연결이 많은 순서</p>`+gs.map(o=>`<details><summary><div class="r more"><strong>${esc(o.name)}</strong>${o.px?pct(o.px[12]):''}</div><p class="sub">${esc([...new Set(o.g.map(a=>a.us?usName(a.us):a.po[1]))].join(', '))}${o.px?.[11]?` · ${esc(o.px[11])}원`:''}</p>${WAYS.map(([w])=>[w,o.sg.filter(x=>x.w===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>x.t).join(', '))).join('')}</summary><div class="in">${o.g.map(a=>a.us?
-    `<div class="k"><div class="r"><strong>${esc(usName(a.us))}</strong>${usWay(a.us)?way(usWay(a.us)):''}${a.us[8]?`<span class="sub">미국 하루</span>${pct(a.us[8])}`:''}</div><p>${esc(a.us[4])}</p><span class="tag">${esc(a.us[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(a.us[6])}</p>${link(a.us[7])}</div>`
-    :`<div class="k"><div class="r"><strong>${esc(a.po[1])}: ${esc(a.po[2])}</strong>${way(a.po[5])}</div><p>${esc(a.po[6])}</p>${badge(score(a.po))} <span class="tag">${esc(a.po[0])}</span><span class="tag">${esc(a.po[7])}</span><p class="sub" style="margin-top:6px">${esc(newsAt(newsDay(a.po)))}<br>지금: ${esc(a.po[8])}</p>${link(a.po[10])}</div>`).join('')}</div></details>`).join('')
-    +(gs.length?'':`<p style="padding:20px 0">${kdir?'고르신 조건에 맞는 종목이 없습니다.':'찾으시는 종목이 연결표에 없습니다.'}</p>`);
-}
+const RULE=`<details class="rule" style="margin-top:22px"><summary>국내 종목과 유·불리는 이렇게 나눕니다</summary><p class="sub" style="padding-bottom:12px"><b>국내</b>는 사업 연결이 보도나 공시로 확인된 종목입니다.<br><b>사업 연결만 확인</b>은 납품·계약·투자는 확인되지만 주가가 미국을 뚜렷하게 따라 움직이지 않은 종목입니다.<br><b>같은 테마</b>는 납품이나 계약 없이 국내에서 같은 테마나 업종으로 묶이는 종목입니다.<br><b>유리</b>는 호재, <b>불리</b>는 악재라는 뜻입니다. 미국 종목은 평소 하루 움직임 이상, 테마는 대표 종목 평균, 업종은 묶음 상품(ETF)이 1% 이상 움직인 날에만 붙입니다. 경쟁 관계는 엇갈림이며, 사업 연결만 확인과 같은 테마에는 붙이지 않습니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>`;
+// 단추를 누르면 열리는 설명: 이 화면의 연결을 먼저, 그 종목의 다른 연결과 정책·발언은 이름만
+const popFor=ns=>{const ls=ns.map(n=>D[2][n]), l0=ls[0], rest=D[2].slice(1).filter(l=>l[2]===l0[2]&&!ls.includes(l)&&!/약해짐/.test(l[5]));
+  const po=D[3].slice(1).filter(r=>r[3]===l0[2]&&!(r[0]==='발언'&&stale(r)));
+  return `<div class="r"><strong>${esc(l0[3])}</strong>${l0[11]?`<span class="sub">${esc(l0[11])}원</span>`:''}${pct(l0[12])}</div>`
+   +ls.map(l=>`<div><p><b>${esc(usName(l))}</b> ${usWay(l)?way(usWay(l)):''}</p><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`).join('')
+   +(rest.length?`<div class="sub">다른 연결: ${esc([...new Set(rest.map(usName))].join(', '))}</div>`:'')
+   +(po.length?`<div class="sub">정책·발언: ${po.map(r=>`${esc(r[2])}(${esc(r[5])})`).join(', ')}</div>`:'')};
+const pick=e=>{const b=e.target.closest('.nm');if(!b||!D)return;
+  const box=b.closest('.k'), was=b.getAttribute('aria-expanded')==='true';
+  box.querySelector('.pop')?.remove();for(const x of box.querySelectorAll('.nm'))x.setAttribute('aria-expanded','false');
+  if(was)return;
+  b.setAttribute('aria-expanded','true');b.closest('.kr').insertAdjacentHTML('afterend',`<div class="pop">${popFor(b.dataset.r.split(',').map(Number))}</div>`)};
 let dir='',per='';
 function drawTalk(){
   const best=g=>Math.max(...g.map(score));
@@ -288,15 +293,16 @@ function drawDeal(){
     +fold('6개월 넘었지만 이어지는 계약',old.filter(g=>!over(g)),item,none||dkind==='효력')
     +fold('이미 줄었거나 끝난 계약',old.filter(over),item,none):`<p style="padding:20px 0">${dper===''?'고르신 조건에 맞는 계약이 없습니다.':`${dper==='0'?'오늘':dper==='3'?'최근 3일 안에':'최근 일주일 안에'} 맺거나 바뀐 계약이 없습니다.`}</p>`;
 }
-function draw(){drawBoard();drawKr();drawTalk();drawDeal()}
+function draw(){drawBoard();drawTalk();drawDeal()}
 function say(t){$('note').hidden=!t;$('note').textContent=t}
 const stamp=ms=>new Date(ms).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
 
-const LISTS=['board','kr','talk','deal'], KEY='summary strong';
-function redraw(){ // 새로 그려도 펼쳐 둔 종목은 그대로 둔다
-  const open=LISTS.map(i=>new Set([...$(i).querySelectorAll('details[open]')].map(d=>d.querySelector(KEY).textContent)));
+const LISTS=['board','stock','talk','deal'], nameOf=d=>(d.querySelector('summary strong')||d.querySelector('summary')).textContent;
+function redraw(){ // 새로 그려도 펼쳐 둔 것은 그대로 둔다
+  const open=LISTS.map(i=>new Set([...$(i).querySelectorAll('details[open]')].map(nameOf)));
+  const on=b=>b.closest('.k').querySelector('strong').textContent+b.textContent, picked=LISTS.map(i=>new Set([...$(i).querySelectorAll('.nm[aria-expanded=true]')].map(on)));
   draw();
-  LISTS.forEach((i,n)=>$(i).querySelectorAll('details').forEach(d=>{if(open[n].has(d.querySelector(KEY).textContent))d.open=true}));
+  LISTS.forEach((i,n)=>{$(i).querySelectorAll('details').forEach(d=>{if(open[n].has(nameOf(d)))d.open=true});for(const b of $(i).querySelectorAll('.nm'))if(picked[n].has(on(b)))b.click()});
 }
 const API='https://script.google.com/macros/s/AKfycbw9PlZ3dXzRTYtoCHF_MNTn0aeV86Te7pf3WHRpNy5Zk_zZWYKtKaBAZGcoc69ViuowyQ/exec';
 const call=async(f,v)=>(await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f,v})})).json();
@@ -328,10 +334,9 @@ async function load(){
 }
 const tabs=[0,1,2,3];
 tabs.forEach(i=>$('t'+i).onclick=()=>{tabs.forEach(j=>{$('p'+j).hidden=i!==j;$('t'+j).setAttribute('aria-selected',i===j)});scrollTo(0,0)});
-$('q').oninput=()=>D&&drawKr();
+$('board').onclick=$('stock').onclick=pick;
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;for(const c of $('chips').children)c.setAttribute('aria-pressed',c===b);if(D)drawTalk()};
 $('dirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;dir=dir===b.dataset.w?'':b.dataset.w;for(const c of $('dirs').children)c.setAttribute('aria-pressed',c.dataset.w===dir);if(D)drawTalk()};
-$('kdirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;kdir=kdir===b.dataset.w?'':b.dataset.w;for(const c of $('kdirs').children)c.setAttribute('aria-pressed',c.dataset.w===kdir);if(D)drawKr()};
 $('dkinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;dkind=b.dataset.k;for(const c of $('dkinds').children)c.setAttribute('aria-pressed',c===b);if(D)drawDeal()};
 $('ddirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;ddir=ddir===b.dataset.w?'':b.dataset.w;for(const c of $('ddirs').children)c.setAttribute('aria-pressed',c.dataset.w===ddir);if(D)drawDeal()};
 $('pers').onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;per=b.dataset.p;drawTalk()};
