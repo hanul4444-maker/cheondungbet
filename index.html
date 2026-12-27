@@ -172,8 +172,6 @@ const live=r=>{const m=/(20\d\d)년까지|~(20\d\d)년/.exec(r[3]);return /^(본
 const fold=(t,a,item,open)=>a.length?`<details class="old"${open?' open':''}><summary><div class="r more"><strong>${t}</strong><span class="sub">${a.length}건</span></div></summary>${a.map(item).join('')}</details>`:'';
 let D=null,kind='',busy=false,last=0;
 
-const usLink=l=>`<div class="k"><div class="r"><strong>${esc(l[3])}</strong>${usWay(l)?way(usWay(l)):''}<span class="sub">국내 하루</span>${pct(l[12])}</div><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`;
-
 // 미장 시황: 마지막 거래일 값이 있는 종목만 써서 테마마다 단순 평균. 1% 이상 오른 테마만 앞에 보여 준다
 const MOVE=1, BIG=5, avgText=n=>(n>0?'+':'')+n.toFixed(2)+'%';
 function market(){
@@ -208,6 +206,7 @@ const themeKr=t=>{const cs=(D[5]||[]).filter(r=>r[0]===t).map(r=>r[1]);
   const ns=group(D[2].slice(1).filter(l=>(isTheme(l)?l[1]===t:cs.includes(l[0]))&&!/약해짐/.test(l[5])),l=>l[2]);
   const up=(D[5]||[]).some(r=>r[0]==='업종'&&r[2]===t)?'업종':'테마';
   return ns.length?`<div class="kr"><span class="sub">직접 연결 확인 전 · ${esc(t)} ${up}의 국내 종목</span><br>${names(ns)}</div>`:''};
+const weakKr=c=>{const ns=group(D[2].slice(1).filter(l=>l[0]===c),l=>l[2]);return ns.length?`<div class="kr"><span class="sub">국내 · 연결 약해짐</span><br>${names(ns)}</div>`:''};
 const bigRow=(x,m)=>`<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${money(x.amt,m.won)}</p>${(krLine([x.code])||themeKr(x.kind)||'<p class="sub">국내 연관주 확인 전</p>')}</div>`;
 function sectorList(m){
   const hot=m.sector.filter(r=>num(r[4])>=MOVE);
@@ -229,21 +228,20 @@ function themeList(m){
 function drawBoard(){
   const m=market();
   const us=D[1].slice(1).filter(r=>r[0]&&r[9]!=='참고용').map(r=>({r,name:r[1],chg:r[3],lim:num(r[6]),x:num(r[7]),near:num(r[3])===null||!num(r[6])?null:Math.abs(num(r[3]))/num(r[6])*100}));
-  const hot=us.filter(u=>u.r[8]==='알림').sort((a,b)=>b.x-a.x);
+  const hot=us.filter(u=>u.r[8]==='알림'&&num(u.chg)>0).sort((a,b)=>b.x-a.x);
   const bad=us.filter(u=>u.near===null||u.r[8]==='주가 확인 안 됨');
-  const rest=us.filter(u=>!hot.includes(u)&&!bad.includes(u)).sort((a,b)=>b.near-a.near);
-  const ties=u=>D[2].slice(1).filter(l=>l[0]===u.r[0]).map(usLink).join('');
-  const row=(u,open)=>`<details${open?' open':''}><summary><div class="r more"><strong>${esc(u.name)}</strong>${pct(u.chg)}</div><div class="bar ${tone(u.chg)}"><i style="width:${Math.min(100,u.near).toFixed(1)}%"></i></div><p class="sub">알림 기준 ${esc(u.r[6])} · 평소의 ${esc(u.r[7])}</p></summary><div class="in">${ties(u)}</div></details>`;
+  const rest=us.filter(u=>u.r[8]!=='알림'&&!bad.includes(u)&&num(u.chg)>0).sort((a,b)=>b.near-a.near);
+  const row=u=>`<div class="k near"><div class="r"><strong>${esc(u.name)}</strong>${pct(u.chg)}</div><div class="bar ${tone(u.chg)}"><i style="width:${Math.min(100,u.near).toFixed(1)}%"></i></div><p class="sub">알림 기준 ${esc(u.r[6])} · 평소의 ${esc(u.r[7])}</p>${krLine([u.r[0]])||weakKr(u.r[0])}</div>`;
   const spy=D[1].find(r=>r[9]==='참고용');
   const none='<p style="padding:12px 0">미장 시황 자료를 읽지 못했습니다. 잠시 뒤 새로고침을 눌러 주십시오.</p>';
   $('board').innerHTML=m?`<div class="idx">${m.index.map(x=>`<div><span class="sub">${esc(x.name)}</span>${pct(x.chg)}</div>`).join('')}</div>`+themeList(m)+sectorList(m)+RULE
     :`<div class="top"><div class="fig"><p><span class="sub">미국 시장 전체</span>${pct(D[0][2]?.[1]??spy?.[3])}</p></div></div>${none}`;
-  $('stock').innerHTML=(hot.length?`<div class="top"><h2>${hot.length}개 종목이 알림 기준을 넘었습니다</h2></div>`:'')
-   +hot.slice(0,5).map(u=>`<div class="hot">${row(u,true)}</div>`).join('')
+  $('stock').innerHTML=(hot.length?`<div class="top"><h2>${hot.length}개 종목이 알림 기준을 넘게 올랐습니다</h2></div>`:'')
+   +hot.slice(0,5).map(u=>`<div class="hot">${row(u)}</div>`).join('')
    +(hot.length>5?`<h3>기준을 넘은 다른 종목</h3>${hot.slice(5).map(u=>row(u)).join('')}`:'')
    +(m?bigList(m):none)
-   +`<h3>기준까지 얼마나 가까운가</h3><p class="sub">막대가 끝까지 차면 알림입니다. 종목을 누르면 이어진 국내 종목이 열립니다.</p>`
-   +rest.map(u=>row(u)).join('')
+   +`<h3>기준까지 얼마나 가까운가</h3><p class="sub">지켜보는 ${us.length}개 가운데 오른 종목입니다. 막대가 끝까지 차면 알림입니다. 국내 종목을 누르면 이유가 열립니다.</p>`
+   +(rest.length?rest.map(u=>row(u)).join(''):'<p style="padding:12px 0">해당하는 종목이 없습니다.</p>')
    +(bad.length?`<h3>주가를 확인하지 못한 종목</h3><p>${bad.map(u=>esc(u.name)).join(', ')}</p>`:'')+RULE;
 }
 const WAYS=[['유리','▲','up'],['불리','▼','down'],['엇갈림','◆','']];
@@ -301,7 +299,7 @@ const stamp=ms=>new Date(ms).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month
 const LISTS=['board','stock','talk','deal'], nameOf=d=>(d.querySelector('summary strong')||d.querySelector('summary')).textContent;
 function redraw(){ // 새로 그려도 펼쳐 둔 것은 그대로 둔다
   const open=LISTS.map(i=>new Set([...$(i).querySelectorAll('details[open]')].map(nameOf)));
-  const on=b=>b.closest('.k').querySelector('strong').textContent+b.textContent, picked=LISTS.map(i=>new Set([...$(i).querySelectorAll('.nm[aria-expanded=true]')].map(on)));
+  const on=b=>b.closest('.k').querySelector('strong').textContent+b.textContent+!!b.closest('.near'), picked=LISTS.map(i=>new Set([...$(i).querySelectorAll('.nm[aria-expanded=true]')].map(on)));
   draw();
   LISTS.forEach((i,n)=>{$(i).querySelectorAll('details').forEach(d=>{if(open[n].has(nameOf(d)))d.open=true});for(const b of $(i).querySelectorAll('.nm'))if(picked[n].has(on(b)))b.click()});
 }
