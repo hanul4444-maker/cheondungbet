@@ -110,7 +110,7 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
 <input id="q" type="search" placeholder="종목 이름 찾기 (예: 삼성전자)" aria-label="종목 이름 찾기" autocomplete="off">
 <div class="chips ways" id="kdirs" style="margin-top:12px"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
-<details class="rule"><summary>유·불리는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px">유리는 호재, 불리는 악재라는 뜻입니다.<br><b>미국 종목</b>은 마지막 거래일에 평소 하루 움직임 이상으로 올랐으면 유리, 내렸으면 불리로 봅니다. 그보다 작게 움직인 날에는 표시하지 않습니다. <b>테마</b>는 대표 종목 평균이 1% 이상 움직인 날에만 표시합니다. <b>사업 연결만 확인</b>은 납품·계약·투자는 확인되지만 주가가 미국 테마를 뚜렷하게 따라 움직이지 않은 종목이라 유·불리를 표시하지 않습니다. <b>같은 테마</b>는 납품이나 계약 없이 국내에서 같은 테마로 묶이는 종목이라 역시 표시하지 않습니다. 경쟁 관계는 엇갈림으로 두고, 약해진 연결은 표시하지 않습니다.<br><b>정책·발언</b>은 알림표에 적어 둔 유·불리입니다. 3개월 넘은 발언은 유·불리 개수에서 뺍니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<details class="rule"><summary>유·불리는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px">유리는 호재, 불리는 악재라는 뜻입니다.<br><b>미국 종목</b>은 마지막 거래일에 평소 하루 움직임 이상으로 올랐으면 유리, 내렸으면 불리로 봅니다. 그보다 작게 움직인 날에는 표시하지 않습니다. <b>테마</b>는 대표 종목 평균이, <b>업종</b>은 묶음 상품(ETF)이 1% 이상 움직인 날에만 표시합니다. <b>사업 연결만 확인</b>은 납품·계약·투자는 확인되지만 주가가 미국 테마를 뚜렷하게 따라 움직이지 않은 종목이라 유·불리를 표시하지 않습니다. <b>같은 테마</b>는 납품이나 계약 없이 국내에서 같은 테마나 업종으로 묶이는 종목이라 역시 표시하지 않습니다. 경쟁 관계는 엇갈림으로 두고, 약해진 연결은 표시하지 않습니다.<br><b>정책·발언</b>은 알림표에 적어 둔 유·불리입니다. 3개월 넘은 발언은 유·불리 개수에서 뺍니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="kr"></div></section>
 <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
 <div class="chips" id="pers"><button type="button" data-p="" aria-pressed="true">기간 전체</button><button type="button" data-p="0" aria-pressed="false">당일</button><button type="button" data-p="3" aria-pressed="false">3일</button><button type="button" data-p="7" aria-pressed="false">일주일</button></div>
@@ -189,7 +189,8 @@ function market(){
   return{sector:sector.filter(ok).sort((x,y)=>num(y[4])-num(x[4])),lost:sector.filter(r=>!ok(r)),big,min,won,count:num(wide[0]?.[7]),index:rows.filter(r=>r[0]==='지수').map(r=>({name:r[2],val:r[3],chg:ok(r)?r[4]:''})),themes:themes.filter(t=>t.avg!==null).sort((x,y)=>y.avg-x.avg),none:themes.filter(t=>t.avg===null)};
 }
 // 국내 종목은 연결표에서 찾고, 약해진 연결은 뺀다. 첫 칸이 '테마'인 줄은 미국 종목이 아니라 테마에 이어진 국내 종목
-const isTheme=l=>l[0]==='테마', usName=l=>l[1]+(isTheme(l)?' 테마':'');
+// 첫 칸이 '업종'인 줄은 테마 밖 업종(ETF)에 이어진 국내 종목
+const isTheme=l=>l[0]==='테마'||l[0]==='업종', usName=l=>l[1]+(isTheme(l)&&!/유가|가격/.test(l[1])?' '+l[0]:'');
 // 연결의 세기: 0 확인된 연결, 1 사업 연결만 확인(주가는 따라 움직이지 않음), 2 국내에서 같은 테마로 묶일 뿐인 종목
 const kindOf=l=>/같은 테마/.test(l[5])?2:/사업 연결만/.test(l[5])?1:0, KINDS=['국내','국내 · 사업 연결만 확인','국내 · 같은 테마'];
 const krLine=(codes,theme)=>{
@@ -198,16 +199,17 @@ const krLine=(codes,theme)=>{
   return KINDS.map((k,i)=>[k,best.filter(b=>b[0]===i)]).filter(x=>x[1].length).map(([k,b])=>`<p class="kr"><span class="sub">${k}</span> ${b.map(x=>esc(x[1])).join(', ')}</p>`).join('')};
 const themeRow=t=>{const up=t.a.filter(r=>num(r[4])>0).length;
   return `<div class="k"><div class="r"><strong>${esc(t.name)}</strong>${pct(avgText(t.avg))}</div><p class="sub">${t.a.length}개 중 ${up}개 오름 · 가장 크게 ${esc(t.a[0][2])} ${esc(t.a[0][4])}</p>${krLine(t.a.map(r=>r[1]),t.name)}</div>`};
-const line=r=>`<div class="st"><span>${esc(r[2])}</span>${pct(r[4])}</div>`;
 const money=(a,won)=>{const w=won?a*won/10000:0;return `거래대금 ${a>=10?a.toFixed(0):a.toFixed(1)}억 달러${w?` (약 ${w>=1?w.toFixed(1)+'조':(Math.round(w*100)*100).toLocaleString('ko-KR')+'억'}원)`:''}`};
 // 그 종목과 직접 이어진 국내 종목이 없으면, 같은 테마에 이어진 종목임을 밝히고 보여 준다
-const themeKr=t=>{const ns=group(D[2].slice(1).filter(l=>isTheme(l)&&l[1]===t&&!/약해짐/.test(l[5])),l=>l[2]).map(g=>esc(g[0][3]));
-  return ns.length?`<p class="kr"><span class="sub">직접 연결 확인 전 · ${esc(t)} 테마의 국내 종목</span> ${ns.join(', ')}</p>`:''};
+const themeKr=t=>{const cs=(D[5]||[]).filter(r=>r[0]===t).map(r=>r[1]);
+  const ns=group(D[2].slice(1).filter(l=>(isTheme(l)?l[1]===t:cs.includes(l[0]))&&!/약해짐/.test(l[5])),l=>l[2]).map(g=>esc(g[0][3]));
+  const up=(D[5]||[]).some(r=>r[0]==='업종'&&r[2]===t)?'업종':'테마';
+  return ns.length?`<p class="kr"><span class="sub">직접 연결 확인 전 · ${esc(t)} ${up}의 국내 종목</span> ${ns.join(', ')}</p>`:''};
 const bigRow=(x,m)=>`<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${money(x.amt,m.won)}</p>${(krLine([x.code])||themeKr(x.kind)||'<p class="sub">국내 연관주 확인 전</p>')}</div>`;
 function wideList(m){
   const hot=m.sector.filter(r=>num(r[4])>=MOVE);
-  return (m.sector.length?`<h3>테마 밖에서 오른 업종</h3><p class="sub">위 테마에 없는 업종 ${m.sector.length}개를 묶음 상품(ETF)으로 훑어 ${MOVE}% 이상 오른 것입니다.</p>`
-    +(hot.length?`<div class="k">${hot.map(line).join('')}</div>`:`<p style="padding:12px 0">${MOVE}% 이상 오른 업종이 없습니다.</p>`)
+  return (m.sector.length?`<h3>테마 밖에서 오른 업종</h3><p class="sub">위 테마에 없는 업종 ${m.sector.length}개를 묶음 상품(ETF)으로 훑어 ${MOVE}% 이상 오른 것과 이어진 국내 종목입니다.</p>`
+    +(hot.length?hot.map(r=>`<div class="k"><div class="r"><strong>${esc(r[2])}</strong>${pct(r[4])}</div>${krLine([],r[2])}</div>`).join(''):`<p style="padding:12px 0">${MOVE}% 이상 오른 업종이 없습니다.</p>`)
     +(m.lost.length?`<p class="sub" style="margin-top:10px">확인하지 못한 업종: ${m.lost.map(r=>esc(r[2])).join(', ')}</p>`:''):'')
    +`<h3>크게 오른 종목</h3>`+(!m.big?'<p style="padding:12px 0">거래대금 자료를 읽지 못해 이번에는 보여 드리지 못합니다.</p>':
     `<p class="sub">미국 대형주와 테마 대표 종목 ${m.count??''}개 가운데 ${BIG}% 이상 오르고 거래대금이 ${m.min}억 달러 이상인 종목입니다.</p>`
