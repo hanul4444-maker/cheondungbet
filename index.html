@@ -57,8 +57,8 @@ summary::-webkit-details-marker{display:none}
 .lv[data-l=상]{background:var(--bolt);border-color:var(--bolt);color:var(--on)}
 .lv[data-l=중]{border-color:var(--bolt);color:var(--bolt)}
 .way{flex:none;display:inline-block;font-size:14px;font-weight:700;border-radius:6px;padding:1px 8px;border:1px solid var(--line);color:var(--dim)}
-.way.up,#dirs .up[aria-pressed=true]{background:var(--up);border-color:var(--up);color:var(--on)}
-.way.down,#dirs .down[aria-pressed=true]{background:var(--down);border-color:var(--down);color:var(--on)}
+.way.up,.ways .up[aria-pressed=true]{background:var(--up);border-color:var(--up);color:var(--on)}
+.way.down,.ways .down[aria-pressed=true]{background:var(--down);border-color:var(--down);color:var(--on)}
 .side{display:flex;align-items:baseline;gap:9px;margin-top:7px;font-size:16px}
 .rule summary{color:var(--bolt);font-size:15px}
 .k a{display:inline-block;color:var(--bolt);padding:10px 14px 4px 0;font-size:15px}
@@ -99,10 +99,12 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <section id="p0" role="tabpanel" aria-labelledby="t0"><div id="board"></div></section>
 <section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
 <input id="q" type="search" placeholder="종목 이름 찾기 (예: 삼성전자)" aria-label="종목 이름 찾기" autocomplete="off">
+<div class="chips ways" id="kdirs" style="margin-top:12px"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
+<details class="rule"><summary>유·불리는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px">유리는 호재, 불리는 악재라는 뜻입니다.<br><b>미국 종목</b>은 마지막 거래일에 평소 하루 움직임 이상으로 올랐으면 유리, 내렸으면 불리로 봅니다. 그보다 작게 움직인 날에는 표시하지 않습니다. 경쟁 관계는 엇갈림으로 두고, 약해진 연결은 표시하지 않습니다.<br><b>정책·발언</b>은 알림표에 적어 둔 유·불리입니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="kr"></div></section>
 <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
 <div class="chips" id="chips"><button type="button" id="c0" data-k="" aria-pressed="true">전체</button><button type="button" id="c1" data-k="정책" aria-pressed="false">정책</button><button type="button" id="c2" data-k="발언" aria-pressed="false">발언</button><button type="button" id="c3" data-k="상" aria-pressed="false">중요도 상</button></div>
-<div class="chips" id="dirs"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
+<div class="chips ways" id="dirs"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
 <details class="rule"><summary>유·불리와 중요도는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px"><b>유·불리</b>는 그 소식이 회사 사업에 도움이 되는지, 부담이 되는지를 알림표에 적어 둔 것입니다. 좋은 점과 나쁜 점이 함께 있으면 엇갈림입니다.<br><b>중요도</b>는 알림표에 적힌 내용으로 점수를 매깁니다. 근거가 확인이면 2점, 보도면 1점, 기대나 테마면 0점입니다. 이미 시행·진행 중이면 1점, 금액이나 비율 숫자가 있으면 1점을 더합니다. 3점 이상이 상, 2점이 중, 나머지가 하입니다.<br>둘 다 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="talk"></div></section>
 </main>
@@ -131,7 +133,7 @@ const level=n=>n>=3?'상':n===2?'중':'하';
 const badge=n=>`<span class="lv" data-l="${level(n)}">중요도 ${level(n)}</span>`;
 let D=null,kind='',busy=false,last=0;
 
-const usLink=l=>`<div class="k"><div class="r"><strong>${esc(l[3])}</strong><span class="sub">국내 하루</span>${pct(l[12])}</div><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`;
+const usLink=l=>`<div class="k"><div class="r"><strong>${esc(l[3])}</strong>${usWay(l)?way(usWay(l)):''}<span class="sub">국내 하루</span>${pct(l[12])}</div><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`;
 
 function drawBoard(){
   const us=D[1].slice(1).filter(r=>r[0]&&r[9]!=='참고용').map(r=>({r,name:r[1],chg:r[3],lim:num(r[6]),x:num(r[7]),near:num(r[3])===null||!num(r[6])?null:Math.abs(num(r[3]))/num(r[6])*100}));
@@ -149,25 +151,32 @@ function drawBoard(){
    +rest.map(u=>row(u)).join('')
    +(bad.length?`<h3>주가를 확인하지 못한 종목</h3><p>${bad.map(u=>esc(u.name)).join(', ')}</p>`:'');
 }
+const WAYS=[['유리','▲','up'],['불리','▼','down'],['엇갈림','◆','']];
+const way=w=>{const d=WAYS.find(x=>x[0]===w);return `<span class="way ${d?.[2]||''}">${d?d[1]+' ':''}${esc(w)}</span>`};
+const side=(w,t)=>`<p class="side">${way(w)}<span>${t}</span></p>`;
+let kdir='';
+// 미국 종목: 평소 하루 움직임 이상일 때만 오름 유리·내림 불리, 경쟁 관계는 엇갈림, 약해진 연결은 뺀다
+const usWay=l=>{const c=num(l[8]);return !c||!(num(l[9])>=1)||/약해짐/.test(l[5])?'':/경쟁/.test(l[4])?'엇갈림':c>0?'유리':'불리'};
+const signs=g=>g.map(a=>a.us?{w:usWay(a.us),t:esc(a.us[1])+' '+pct(a.us[8])}:{w:a.po[5],t:esc(a.po[2])}).filter(x=>x.w);
 function drawKr(){
   const q=$('q').value.trim().toLowerCase();
   const all=[...D[2].slice(1).filter(r=>r[2]).map(r=>({code:r[2],name:r[3],us:r})),...D[3].slice(1).filter(r=>r[3]).map(r=>({code:r[3],name:r[4],po:r}))];
-  const gs=group(all,a=>a.code).map(g=>({g,name:g[0].name,px:g.find(a=>a.us)?.us}))
-    .filter(o=>!q||o.g.some(a=>(a.name+' '+(a.us?a.us[1]:a.po[2]+a.po[1])).toLowerCase().includes(q)))
+  const found=group(all,a=>a.code).map(g=>({g,name:g[0].name,px:g.find(a=>a.us)?.us,sg:signs(g)}))
+    .filter(o=>!q||o.g.some(a=>(a.name+' '+(a.us?a.us[1]:a.po[2]+a.po[1])).toLowerCase().includes(q)));
+  for(const b of $('kdirs').children){const d=WAYS.find(x=>x[0]===b.dataset.w);b.textContent=`${d[1]} ${d[0]} ${found.filter(o=>o.sg.some(x=>x.w===d[0])).length}`}
+  const gs=found.filter(o=>!kdir||o.sg.some(x=>x.w===kdir))
     .sort((a,b)=>b.g.length-a.g.length||a.name.localeCompare(b.name,'ko'));
-  $('kr').innerHTML=`<p class="sub" style="margin:10px 0 0">${gs.length}개 종목, 연결이 많은 순서</p>`+gs.map(o=>`<details><summary><div class="r more"><strong>${esc(o.name)}</strong>${o.px?pct(o.px[12]):''}</div><p class="sub">${esc([...new Set(o.g.map(a=>a.us?a.us[1]:a.po[1]))].join(', '))}${o.px?.[11]?` · ${esc(o.px[11])}원`:''}</p></summary><div class="in">${o.g.map(a=>a.us?
-    `<div class="k"><div class="r"><strong>${esc(a.us[1])}</strong>${a.us[8]?`<span class="sub">미국 하루</span>${pct(a.us[8])}`:''}</div><p>${esc(a.us[4])}</p><span class="tag">${esc(a.us[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(a.us[6])}</p>${link(a.us[7])}</div>`
+  $('kr').innerHTML=`<p class="sub" style="margin:10px 0 0">${gs.length}개 종목, 연결이 많은 순서</p>`+gs.map(o=>`<details><summary><div class="r more"><strong>${esc(o.name)}</strong>${o.px?pct(o.px[12]):''}</div><p class="sub">${esc([...new Set(o.g.map(a=>a.us?a.us[1]:a.po[1]))].join(', '))}${o.px?.[11]?` · ${esc(o.px[11])}원`:''}</p>${WAYS.map(([w])=>[w,o.sg.filter(x=>x.w===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>x.t).join(', '))).join('')}</summary><div class="in">${o.g.map(a=>a.us?
+    `<div class="k"><div class="r"><strong>${esc(a.us[1])}</strong>${usWay(a.us)?way(usWay(a.us)):''}${a.us[8]?`<span class="sub">미국 하루</span>${pct(a.us[8])}`:''}</div><p>${esc(a.us[4])}</p><span class="tag">${esc(a.us[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(a.us[6])}</p>${link(a.us[7])}</div>`
     :`<div class="k"><div class="r"><strong>${esc(a.po[1])}: ${esc(a.po[2])}</strong>${way(a.po[5])}</div><p>${esc(a.po[6])}</p>${badge(score(a.po))} <span class="tag">${esc(a.po[0])}</span><span class="tag">${esc(a.po[7])}</span><p class="sub" style="margin-top:6px">지금: ${esc(a.po[8])}</p>${link(a.po[10])}</div>`).join('')}</div></details>`).join('')
-    +(gs.length?'':'<p style="padding:20px 0">찾으시는 종목이 연결표에 없습니다.</p>');
+    +(gs.length?'':`<p style="padding:20px 0">${kdir?'고르신 조건에 맞는 종목이 없습니다.':'찾으시는 종목이 연결표에 없습니다.'}</p>`);
 }
-const WAYS=[['유리','▲','up'],['불리','▼','down'],['엇갈림','◆','']];
-const way=w=>{const d=WAYS.find(x=>x[0]===w);return `<span class="way ${d?.[2]||''}">${d?d[1]+' ':''}${esc(w)}</span>`};
 let dir='';
 function drawTalk(){
   const best=g=>Math.max(...g.map(score));
   const some=D[3].slice(1).filter(r=>r[2]&&(!kind||r[0]===kind||kind===level(score(r))));
   for(const b of $('dirs').children){const d=WAYS.find(x=>x[0]===b.dataset.w);b.textContent=`${d[1]} ${d[0]} ${some.filter(r=>r[5]===d[0]).length}`}
-  const sides=g=>WAYS.map(([w])=>[w,g.filter(r=>r[5]===w)]).filter(x=>x[1].length).map(([w,l])=>`<p class="side">${way(w)}<span>${l.map(r=>esc(r[4])).join(', ')}</span></p>`).join('');
+  const sides=g=>WAYS.map(([w])=>[w,g.filter(r=>r[5]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(r=>esc(r[4])).join(', '))).join('');
   const gs=group(some.filter(r=>!dir||r[5]===dir),r=>r[1]+'|'+r[2]).map(g=>g.sort((a,b)=>score(b)-score(a))).sort((a,b)=>best(b)-best(a));
   $('talk').innerHTML=gs.map(g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])}</p>${sides(g)}</summary><div class="in">${g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span><p class="sub" style="margin-top:6px">지금: ${esc(r[8])}<br>볼 소식: ${esc(r[9])}</p>${link(r[10])}</div>`).join('')}</div></details>`).join('')||'<p style="padding:20px 0">고르신 조건에 맞는 소식이 없습니다.</p>';
 }
@@ -214,6 +223,7 @@ tabs.forEach(i=>$('t'+i).onclick=()=>{tabs.forEach(j=>{$('p'+j).hidden=i!==j;$('
 $('q').oninput=()=>D&&drawKr();
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;for(const c of $('chips').children)c.setAttribute('aria-pressed',c===b);if(D)drawTalk()};
 $('dirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;dir=dir===b.dataset.w?'':b.dataset.w;for(const c of $('dirs').children)c.setAttribute('aria-pressed',c.dataset.w===dir);if(D)drawTalk()};
+$('kdirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;kdir=kdir===b.dataset.w?'':b.dataset.w;for(const c of $('kdirs').children)c.setAttribute('aria-pressed',c.dataset.w===kdir);if(D)drawKr()};
 $('again').onclick=load;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
 load();
