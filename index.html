@@ -22,7 +22,7 @@ header svg{width:36px;height:36px;border-radius:9px;flex:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--bolt);outline-offset:2px}
-#mode{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:none;flex:none}
+#mode{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:22px;background:none;font-size:20px;line-height:1;flex:none}
 #again{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--bolt);color:var(--on);font-weight:700;flex:none}
 #again:disabled{opacity:.55}
 #when{margin:8px 0 14px;color:var(--dim);font-size:14px}
@@ -93,7 +93,7 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <div class="wrap">
 <header>
 <svg aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2a1f47"/><path d="M55 46 41 63l8 2-15 25 10-2-5 6 25-31-9-2 13-16z" fill="#ffe45c"/><path d="M56 62l10 7-3 5 14 13-7-12 4-5-13-12z" fill="#ffe45c"/><path d="M42 65l-13 5 1 5-11 9 15-7 0-5 9-4z" fill="#ffe45c"/><g fill="#cdbff0"><circle cx="31" cy="38" r="15"/><circle cx="52" cy="28" r="20"/><circle cx="73" cy="38" r="14"/><rect x="30" y="34" width="44" height="19" rx="6"/></g><g fill="#fff"><circle cx="30" cy="35" r="12"/><circle cx="50" cy="25" r="17"/><circle cx="70" cy="35" r="11"/><rect x="29" y="30" width="42" height="17"/></g></svg>
-<h1>천둥벳</h1><button id="mode" type="button">주간모드</button><button id="again" type="button">새로고침</button>
+<h1>천둥벳</h1><button id="mode" type="button" aria-label="주간모드로 바꾸기">☀️</button><button id="again" type="button">새로고침</button>
 </header>
 <form id="login" hidden>
 <label for="pw">비밀번호를 넣어 주십시오.</label>
@@ -140,7 +140,7 @@ const pct=s=>num(s)===null?'<span class="sub">확인 안 됨</span>':`<b class="
 const link=u=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">출처 보기</a>`:'';
 const day=s=>{const m=/(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${+m[2]}월 ${+m[3]}일(${'일월화수목금토'[new Date(+m[1],m[2]-1,+m[3]).getDay()]})`:''};
 const group=(rows,key)=>{const m=new Map();for(const r of rows){const k=key(r);m.has(k)?m.get(k).push(r):m.set(k,[r])}return[...m.values()]};
-const paint=m=>{document.documentElement.dataset.mode=m;$('mode').textContent=m==='day'?'야간모드':'주간모드';document.querySelector('meta[name=theme-color]').content=m==='day'?'#f3f0fa':'#15121d'};
+const paint=m=>{document.documentElement.dataset.mode=m;$('mode').textContent=m==='day'?'🌙':'☀️';$('mode').setAttribute('aria-label',m==='day'?'야간모드로 바꾸기':'주간모드로 바꾸기');document.querySelector('meta[name=theme-color]').content=m==='day'?'#f3f0fa':'#15121d'};
 let mode='night';try{mode=localStorage.getItem('cd_mode')||mode}catch(e){}
 paint(mode);
 $('mode').onclick=()=>{mode=mode==='day'?'night':'day';paint(mode);try{localStorage.setItem('cd_mode',mode)}catch(e){}};
