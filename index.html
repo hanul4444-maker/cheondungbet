@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>천둥벳</title>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="천둥벳"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15121d">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15121d;--card:#211c2d;--line:#393149;--ink:#f5f2fa;--dim:#b5abc7;--bolt:#cdb8ff;--up:#ff6b70;--down:#6fb0ff;--on:#1c1430;--track:#322a42;--warn:#43283a}
+:root[data-mode=day]{color-scheme:light;--bg:#f3f0fa;--card:#fff;--line:#d5cde4;--ink:#1b1526;--dim:#5d5470;--bolt:#6337c9;--up:#cf1f35;--down:#1560c2;--on:#fff;--track:#ddd5ec;--warn:#ffe1e4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:760px;margin:auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:8px}
+h1{white-space:nowrap;font:400 30px/1.05 "Black Han Sans","Apple SD Gothic Neo",sans-serif;margin:0;flex:1}
+header svg{width:36px;height:36px;border-radius:9px;flex:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--bolt);outline-offset:2px}
+#mode{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:none;flex:none}
+#again{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--bolt);color:var(--on);font-weight:700;flex:none}
+#again:disabled{opacity:.55}
+#when{margin:8px 0 14px;color:var(--dim);font-size:14px}
+#note{background:var(--warn);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+#note a{color:var(--bolt)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0 -16px 16px;padding:0 16px}
+nav button{min-height:48px;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);font-weight:500;padding:0}
+nav [aria-selected=true]{color:var(--ink);border-color:var(--bolt);font-weight:700}
+h2{font-size:25px;line-height:1.25;margin:0 0 6px}
+h3{font-size:18px;margin:26px 0 4px}
+p{margin:0}
+.sub{color:var(--dim);font-size:14px}
+.top{background:var(--card);border-radius:16px;padding:18px 16px}
+.fig{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:14px}
+.fig b{display:block;font-size:24px;line-height:1.2}
+.up{color:var(--up)}.down{color:var(--down)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:12px 0;min-height:44px}
+summary::-webkit-details-marker{display:none}
+.r{display:flex;align-items:baseline;gap:10px}
+.r strong{flex:1;font-size:17px}
+.r b{font-variant-numeric:tabular-nums}
+.more::after{content:"";flex:none;width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px)}
+[open]>summary .more::after{transform:rotate(-135deg)}
+.bar{height:10px;background:var(--track);border-radius:5px;margin:7px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:currentColor;border-radius:5px}
+.in{padding:0 0 14px}
+.k{background:var(--card);border-radius:12px;padding:12px 14px;margin-top:8px}
+.hot{border:2px solid var(--bolt);border-radius:16px;padding:2px 14px;margin-top:12px}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:4px 4px 0 0;color:var(--dim)}
+.lv{flex:none;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;border:1px solid var(--line);color:var(--dim)}
+.lv[data-l=상]{background:var(--bolt);border-color:var(--bolt);color:var(--on)}
+.lv[data-l=중]{border-color:var(--bolt);color:var(--bolt)}
+.rule summary{color:var(--bolt);font-size:15px}
+.k a{display:inline-block;color:var(--bolt);padding:10px 14px 4px 0;font-size:15px}
+#q{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+#q::placeholder{color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chips button{min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--line);background:none}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+footer{margin-top:32px;color:var(--dim);font-size:14px}
+#login{max-width:340px;margin:48px auto 0}
+#login label{display:block;margin-bottom:10px}
+#login input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin-bottom:10px}
+#login button{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--bolt);color:var(--on);font-weight:700}
+#lmsg{color:var(--up);min-height:1.5em;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2a1f47"/><path d="M55 46 41 63l8 2-15 25 10-2-5 6 25-31-9-2 13-16z" fill="#ffe45c"/><path d="M56 62l10 7-3 5 14 13-7-12 4-5-13-12z" fill="#ffe45c"/><path d="M42 65l-13 5 1 5-11 9 15-7 0-5 9-4z" fill="#ffe45c"/><g fill="#cdbff0"><circle cx="31" cy="38" r="15"/><circle cx="52" cy="28" r="20"/><circle cx="73" cy="38" r="14"/><rect x="30" y="34" width="44" height="19" rx="6"/></g><g fill="#fff"><circle cx="30" cy="35" r="12"/><circle cx="50" cy="25" r="17"/><circle cx="70" cy="35" r="11"/><rect x="29" y="30" width="42" height="17"/></g></svg>
+<h1>천둥벳</h1><button id="mode" type="button">주간모드</button><button id="again" type="button">새로고침</button>
+</header>
+<form id="login" hidden>
+<label for="pw">비밀번호를 넣어 주십시오.</label>
+<input type="text" name="username" value="cheondungbet" autocomplete="username" aria-label="사용자 이름" hidden>
+<input id="pw" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+<button type="submit" id="go">들어가기</button><p id="lmsg" role="alert"></p>
+</form>
+<div id="app"><p id="when" role="status">알림표를 불러오고 있습니다.</p>
+<div id="note" hidden></div>
+<nav role="tablist">
+<button role="tab" id="t0" aria-controls="p0" aria-selected="true">알림판</button>
+<button role="tab" id="t1" aria-controls="p1" aria-selected="false">국내 연관주</button>
+<button role="tab" id="t2" aria-controls="p2" aria-selected="false">정책·발언</button>
+</nav>
+<main>
+<section id="p0" role="tabpanel" aria-labelledby="t0"><div id="board"></div></section>
+<section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+<input id="q" type="search" placeholder="종목 이름 찾기 (예: 삼성전자)" aria-label="종목 이름 찾기" autocomplete="off">
+<div id="kr"></div></section>
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+<div class="chips" id="chips"><button type="button" id="c0" data-k="" aria-pressed="true">전체</button><button type="button" id="c1" data-k="정책" aria-pressed="false">정책</button><button type="button" id="c2" data-k="발언" aria-pressed="false">발언</button><button type="button" id="c3" data-k="상" aria-pressed="false">중요도 상</button></div>
+<details class="rule"><summary>중요도는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px">알림표에 적힌 내용으로 점수를 매깁니다. 근거가 확인이면 2점, 보도면 1점, 기대나 테마면 0점입니다. 이미 시행·진행 중이면 1점, 금액이나 비율 숫자가 있으면 1점을 더합니다. 3점 이상이 상, 2점이 중, 나머지가 하입니다. 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<div id="talk"></div></section>
+</main>
+<footer>
+<p>오름은 빨강, 내림은 파랑입니다. 주가는 구글 금융 자료이며 최대 20분 늦을 수 있습니다. 매수·매도 신호가 아닌 확인용 화면입니다.</p>
+</footer>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{const n=parseFloat(String(s??'').replace(/[,%배+]/g,''));return isFinite(n)?n:null};
+const tone=s=>{const n=num(s);return n>0?'up':n<0?'down':''};
+const pct=s=>num(s)===null?'<span class="sub">확인 안 됨</span>':`<b class="${tone(s)}">${esc(s)}</b>`;
+const link=u=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">출처 보기</a>`:'';
+const day=s=>{const m=/(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${+m[2]}월 ${+m[3]}일(${'일월화수목금토'[new Date(+m[1],m[2]-1,+m[3]).getDay()]})`:''};
+const group=(rows,key)=>{const m=new Map();for(const r of rows){const k=key(r);m.has(k)?m.get(k).push(r):m.set(k,[r])}return[...m.values()]};
+const paint=m=>{document.documentElement.dataset.mode=m;$('mode').textContent=m==='day'?'야간모드':'주간모드';document.querySelector('meta[name=theme-color]').content=m==='day'?'#f3f0fa':'#15121d'};
+let mode='night';try{mode=localStorage.getItem('cd_mode')||mode}catch(e){}
+paint(mode);
+$('mode').onclick=()=>{mode=mode==='day'?'night':'day';paint(mode);try{localStorage.setItem('cd_mode',mode)}catch(e){}};
+// 중요도: 근거(확인 2, 보도 1) + 이미 진행 중 1 + 금액·비율 숫자 있음 1. 3점 이상 상, 2점 중, 나머지 하
+const ACTIVE=/통과|시행 중|일 시행|진행 중|인상|부터 강화|대응 중|협력 중|계약 [\d]/, AMOUNT=/\d ?(%|억|조|달러)/;
+const score=r=>(/^확인/.test(r[7])?2:/^보도/.test(r[7])?1:0)+(ACTIVE.test(r[8])?1:0)+(AMOUNT.test(r[6]+' '+r[8])?1:0);
+const level=n=>n>=3?'상':n===2?'중':'하';
+const badge=n=>`<span class="lv" data-l="${level(n)}">중요도 ${level(n)}</span>`;
+let D=null,kind='',busy=false,last=0;
+
+const usLink=l=>`<div class="k"><div class="r"><strong>${esc(l[3])}</strong><span class="sub">국내 하루</span>${pct(l[12])}</div><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`;
+
+function drawBoard(){
+  const us=D[1].slice(1).filter(r=>r[0]&&r[9]!=='참고용').map(r=>({r,name:r[1],chg:r[3],lim:num(r[6]),x:num(r[7]),near:num(r[3])===null||!num(r[6])?null:Math.abs(num(r[3]))/num(r[6])*100}));
+  const hot=us.filter(u=>u.r[8]==='알림').sort((a,b)=>b.x-a.x);
+  const bad=us.filter(u=>u.near===null||u.r[8]==='주가 확인 안 됨');
+  const rest=us.filter(u=>!hot.includes(u)&&!bad.includes(u)).sort((a,b)=>b.near-a.near);
+  const ties=u=>D[2].slice(1).filter(l=>l[0]===u.r[0]).map(usLink).join('');
+  const row=(u,open)=>`<details${open?' open':''}><summary><div class="r more"><strong>${esc(u.name)}</strong>${pct(u.chg)}</div><div class="bar ${tone(u.chg)}"><i style="width:${Math.min(100,u.near).toFixed(1)}%"></i></div><p class="sub">알림 기준 ${esc(u.r[6])} · 평소의 ${esc(u.r[7])}</p></summary><div class="in">${ties(u)}</div></details>`;
+  const n=rest[0], spy=D[1].find(r=>r[9]==='참고용');
+  const title=hot.length?`${hot.length}개 종목이 기준을 넘었습니다`:'기준을 넘은 종목이 없습니다';
+  $('board').innerHTML=`<div class="top"><h2>${title}</h2><div class="fig"><p><span class="sub">미국 시장 전체</span>${pct(D[0][2]?.[1]??spy?.[3])}</p>${!hot.length&&n?`<p><span class="sub">기준에 가장 가까운 종목</span><b>${esc(n.name)} <span class="${tone(n.chg)}">${esc(n.chg)}</span></b></p>`:''}</div></div>`
+   +hot.slice(0,5).map(u=>`<div class="hot">${row(u,true)}</div>`).join('')
+   +(hot.length>5?`<h3>기준을 넘은 다른 종목</h3>${hot.slice(5).map(u=>row(u)).join('')}`:'')
+   +`<h3>기준까지 얼마나 가까운가</h3><p class="sub">막대가 끝까지 차면 알림입니다. 종목을 누르면 국내 연관주가 열립니다.</p>`
+   +rest.map(u=>row(u)).join('')
+   +(bad.length?`<h3>주가를 확인하지 못한 종목</h3><p>${bad.map(u=>esc(u.name)).join(', ')}</p>`:'');
+}
+function drawKr(){
+  const q=$('q').value.trim().toLowerCase();
+  const all=[...D[2].slice(1).filter(r=>r[2]).map(r=>({code:r[2],name:r[3],us:r})),...D[3].slice(1).filter(r=>r[3]).map(r=>({code:r[3],name:r[4],po:r}))];
+  const gs=group(all,a=>a.code).map(g=>({g,name:g[0].name,px:g.find(a=>a.us)?.us}))
+    .filter(o=>!q||o.g.some(a=>(a.name+' '+(a.us?a.us[1]:a.po[2]+a.po[1])).toLowerCase().includes(q)))
+    .sort((a,b)=>b.g.length-a.g.length||a.name.localeCompare(b.name,'ko'));
+  $('kr').innerHTML=`<p class="sub" style="margin:10px 0 0">${gs.length}개 종목, 연결이 많은 순서</p>`+gs.map(o=>`<details><summary><div class="r more"><strong>${esc(o.name)}</strong>${o.px?pct(o.px[12]):''}</div><p class="sub">${esc([...new Set(o.g.map(a=>a.us?a.us[1]:a.po[1]))].join(', '))}${o.px?.[11]?` · ${esc(o.px[11])}원`:''}</p></summary><div class="in">${o.g.map(a=>a.us?
+    `<div class="k"><div class="r"><strong>${esc(a.us[1])}</strong>${a.us[8]?`<span class="sub">미국 하루</span>${pct(a.us[8])}`:''}</div><p>${esc(a.us[4])}</p><span class="tag">${esc(a.us[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(a.us[6])}</p>${link(a.us[7])}</div>`
+    :`<div class="k"><div class="r"><strong>${esc(a.po[1])}: ${esc(a.po[2])}</strong>${way(a.po[5])}</div><p>${esc(a.po[6])}</p>${badge(score(a.po))} <span class="tag">${esc(a.po[0])}</span><span class="tag">${esc(a.po[7])}</span><p class="sub" style="margin-top:6px">지금: ${esc(a.po[8])}</p>${link(a.po[10])}</div>`).join('')}</div></details>`).join('')
+    +(gs.length?'':'<p style="padding:20px 0">찾으시는 종목이 연결표에 없습니다.</p>');
+}
+const way=w=>`<b class="${w==='유리'?'up':w==='불리'?'down':''}">${esc(w)}</b>`;
+function drawTalk(){
+  const best=g=>Math.max(...g.map(score));
+  const gs=group(D[3].slice(1).filter(r=>r[2]&&(!kind||r[0]===kind||kind===level(score(r)))),r=>r[1]+'|'+r[2]).map(g=>g.sort((a,b)=>score(b)-score(a))).sort((a,b)=>best(b)-best(a));
+  $('talk').innerHTML=gs.map(g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])} · ${esc([...new Set(g.map(r=>r[4]))].join(', '))}</p></summary><div class="in">${g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span><p class="sub" style="margin-top:6px">지금: ${esc(r[8])}<br>볼 소식: ${esc(r[9])}</p>${link(r[10])}</div>`).join('')}</div></details>`).join('');
+}
+function draw(){drawBoard();drawKr();drawTalk()}
+function say(t){$('note').hidden=!t;$('note').textContent=t}
+const stamp=ms=>new Date(ms).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+
+const LISTS=['board','kr','talk'], KEY='summary strong';
+function redraw(){ // 새로 그려도 펼쳐 둔 종목은 그대로 둔다
+  const open=LISTS.map(i=>new Set([...$(i).querySelectorAll('details[open]')].map(d=>d.querySelector(KEY).textContent)));
+  draw();
+  LISTS.forEach((i,n)=>$(i).querySelectorAll('details').forEach(d=>{if(open[n].has(d.querySelector(KEY).textContent))d.open=true}));
+}
+const API='https://script.google.com/macros/s/AKfycbw9PlZ3dXzRTYtoCHF_MNTn0aeV86Te7pf3WHRpNy5Zk_zZWYKtKaBAZGcoc69ViuowyQ/exec';
+const call=async(f,v)=>(await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f,v})})).json();
+let token='';try{token=localStorage.getItem('cd_token')||''}catch(e){}
+const keep=t=>{token=t;try{t?localStorage.setItem('cd_token',t):localStorage.removeItem('cd_token')}catch(e){}};
+const gate=on=>{$('login').hidden=!on;$('app').hidden=on;$('again').hidden=on;if(on)$('pw').focus()};
+const SAID={wrong:'비밀번호가 맞지 않습니다.',many:'틀린 시도가 많아 잠시 잠갔습니다. 10분 뒤 다시 해 주십시오.',setup:'구글에 비밀번호가 아직 없습니다. 스크립트 속성의 PASSWORD를 확인해 주십시오.',busy:'잠시 뒤 다시 눌러 주십시오.'};
+$('login').onsubmit=async e=>{
+  e.preventDefault();$('go').disabled=true;$('go').textContent='확인하는 중';$('lmsg').textContent='';
+  let r;try{r=await call('login',$('pw').value)}catch(x){}
+  $('go').disabled=false;$('go').textContent='들어가기';
+  if(r?.token){keep(r.token);$('pw').value='';gate(false);load()}
+  else $('lmsg').textContent=SAID[r?.error]||'구글과 연결되지 않습니다. 잠시 뒤 다시 눌러 주십시오.';
+};
+async function load(){
+  if(busy)return;
+  if(!token){gate(true);return}
+  busy=true;$('again').disabled=true;$('again').textContent='읽는 중';
+  let why='구글과 연결되지 않습니다. 잠시 뒤 새로고침을 눌러 주십시오.';
+  try{
+    const j=await call('getData',token);
+    if(j.error==='login'){keep('');gate(true)}
+    if(j.tabs){const same=D&&JSON.stringify(D)===JSON.stringify(j.tabs);D=j.tabs;last=j.at;if(!same)redraw()}
+    why=j.error==='read'?'지금은 알림표를 읽지 못했습니다. 잠시 뒤 새로고침을 눌러 주십시오.':'';
+  }catch(e){}
+  say(why);
+  $('when').textContent=D?`미국 ${day(D[0][1]?.[1])||'거래일 확인 안 됨'} 거래 기준 · ${stamp(last)}에 읽음`:'아직 읽은 자료가 없습니다.';
+  busy=false;$('again').disabled=false;$('again').textContent='새로고침';
+}
+const tabs=[0,1,2];
+tabs.forEach(i=>$('t'+i).onclick=()=>{tabs.forEach(j=>{$('p'+j).hidden=i!==j;$('t'+j).setAttribute('aria-selected',i===j)});scrollTo(0,0)});
+$('q').oninput=()=>D&&drawKr();
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;for(const c of $('chips').children)c.setAttribute('aria-pressed',c===b);if(D)drawTalk()};
+$('again').onclick=load;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
+load();
+setInterval(()=>{if(!document.hidden&&token)load()},300000);
+}
+</script>
+</body>
+</html>
