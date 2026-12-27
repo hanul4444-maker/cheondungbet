@@ -110,7 +110,7 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
 <input id="q" type="search" placeholder="종목 이름 찾기 (예: 삼성전자)" aria-label="종목 이름 찾기" autocomplete="off">
 <div class="chips ways" id="kdirs" style="margin-top:12px"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
-<details class="rule"><summary>유·불리는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px">유리는 호재, 불리는 악재라는 뜻입니다.<br><b>미국 종목</b>은 마지막 거래일에 평소 하루 움직임 이상으로 올랐으면 유리, 내렸으면 불리로 봅니다. 그보다 작게 움직인 날에는 표시하지 않습니다. 경쟁 관계는 엇갈림으로 두고, 약해진 연결은 표시하지 않습니다.<br><b>정책·발언</b>은 알림표에 적어 둔 유·불리입니다. 3개월 넘은 발언은 유·불리 개수에서 뺍니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<details class="rule"><summary>유·불리는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px">유리는 호재, 불리는 악재라는 뜻입니다.<br><b>미국 종목</b>은 마지막 거래일에 평소 하루 움직임 이상으로 올랐으면 유리, 내렸으면 불리로 봅니다. 그보다 작게 움직인 날에는 표시하지 않습니다. <b>테마</b>는 대표 종목 평균이 1% 이상 움직인 날에만 표시합니다. 경쟁 관계는 엇갈림으로 두고, 약해진 연결은 표시하지 않습니다.<br><b>정책·발언</b>은 알림표에 적어 둔 유·불리입니다. 3개월 넘은 발언은 유·불리 개수에서 뺍니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="kr"></div></section>
 <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
 <div class="chips" id="pers"><button type="button" data-p="" aria-pressed="true">기간 전체</button><button type="button" data-p="0" aria-pressed="false">당일</button><button type="button" data-p="3" aria-pressed="false">3일</button><button type="button" data-p="7" aria-pressed="false">일주일</button></div>
@@ -188,14 +188,15 @@ function market(){
   const sector=rows.filter(r=>r[0]==='업종');
   return{sector:sector.filter(ok).sort((x,y)=>num(y[4])-num(x[4])),lost:sector.filter(r=>!ok(r)),big,min,won,count:num(wide[0]?.[7]),index:rows.filter(r=>r[0]==='지수').map(r=>({name:r[2],val:r[3],chg:ok(r)?r[4]:''})),themes:themes.filter(t=>t.avg!==null).sort((x,y)=>y.avg-x.avg),none:themes.filter(t=>t.avg===null)};
 }
-// 국내 종목은 연결표에서 찾고, 약해진 연결은 뺀다
-const krNames=codes=>group(D[2].slice(1).filter(l=>codes.includes(l[0])&&!/약해짐/.test(l[5])),l=>l[2]).map(g=>g[0][3]);
+// 국내 종목은 연결표에서 찾고, 약해진 연결은 뺀다. 첫 칸이 '테마'인 줄은 미국 종목이 아니라 테마에 이어진 국내 종목
+const isTheme=l=>l[0]==='테마', usName=l=>l[1]+(isTheme(l)?' 테마':'');
+const krNames=(codes,theme)=>group(D[2].slice(1).filter(l=>(codes.includes(l[0])||(theme&&isTheme(l)&&l[1]===theme))&&!/약해짐/.test(l[5])),l=>l[2]).map(g=>g[0][3]);
 const krLine=(names,none)=>names.length?`<p class="kr"><span class="sub">국내</span> ${names.map(esc).join(', ')}</p>`:none?`<p class="sub">${none}</p>`:'';
 const themeRow=t=>{const up=t.a.filter(r=>num(r[4])>0).length;
-  return `<div class="k"><div class="r"><strong>${esc(t.name)}</strong>${pct(avgText(t.avg))}</div><p class="sub">${t.a.length}개 중 ${up}개 오름 · 가장 크게 ${esc(t.a[0][2])} ${esc(t.a[0][4])}</p>${krLine(krNames(t.a.map(r=>r[1])))}</div>`};
+  return `<div class="k"><div class="r"><strong>${esc(t.name)}</strong>${pct(avgText(t.avg))}</div><p class="sub">${t.a.length}개 중 ${up}개 오름 · 가장 크게 ${esc(t.a[0][2])} ${esc(t.a[0][4])}</p>${krLine(krNames(t.a.map(r=>r[1]),t.name))}</div>`};
 const line=r=>`<div class="st"><span>${esc(r[2])}</span>${pct(r[4])}</div>`;
 const money=(a,won)=>{const w=won?a*won/10000:0;return `거래대금 ${a>=10?a.toFixed(0):a.toFixed(1)}억 달러${w?` (약 ${w>=1?w.toFixed(1)+'조':(Math.round(w*100)*100).toLocaleString('ko-KR')+'억'}원)`:''}`};
-const bigRow=(x,m)=>`<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${money(x.amt,m.won)}</p>${krLine(krNames([x.code]),'국내 연관주 확인 전')}</div>`;
+const bigRow=(x,m)=>`<div class="k"><div class="r"><strong>${esc(x.name)}</strong>${pct(x.chg)}</div><p class="sub">${esc(x.kind)} · ${money(x.amt,m.won)}</p>${krLine(krNames([x.code],x.kind),'국내 연관주 확인 전')}</div>`;
 function wideList(m){
   const hot=m.sector.filter(r=>num(r[4])>=MOVE);
   return (m.sector.length?`<h3>테마 밖에서 오른 업종</h3><p class="sub">위 테마에 없는 업종 ${m.sector.length}개를 묶음 상품(ETF)으로 훑어 ${MOVE}% 이상 오른 것입니다.</p>`
@@ -232,19 +233,19 @@ const WAYS=[['유리','▲','up'],['불리','▼','down'],['엇갈림','◆','']
 const way=w=>{const d=WAYS.find(x=>x[0]===w);return `<span class="way ${d?.[2]||''}">${d?d[1]+' ':''}${esc(w)}</span>`};
 const side=(w,t)=>`<p class="side">${way(w)}<span>${t}</span></p>`;
 let kdir='';
-// 미국 종목: 평소 하루 움직임 이상일 때만 오름 유리·내림 불리, 경쟁 관계는 엇갈림, 약해진 연결은 뺀다
-const usWay=l=>{const c=num(l[8]);return !c||!(num(l[9])>=1)||/약해짐/.test(l[5])?'':/경쟁/.test(l[4])?'엇갈림':c>0?'유리':'불리'};
-const signs=g=>g.map(a=>a.us?{w:usWay(a.us),t:esc(a.us[1])+' '+pct(a.us[8])}:{w:a.po[0]==='발언'&&stale(a.po)?'':a.po[5],t:esc(a.po[2])}).filter(x=>x.w);
+// 미국 종목은 평소 하루 움직임 이상, 테마는 평균 1% 이상일 때만 오름 유리·내림 불리, 경쟁 관계는 엇갈림, 약해진 연결은 뺀다
+const usWay=l=>{const c=num(l[8]);return !c||!(isTheme(l)?Math.abs(c)>=MOVE:num(l[9])>=1)||/약해짐/.test(l[5])?'':/경쟁/.test(l[4])?'엇갈림':c>0?'유리':'불리'};
+const signs=g=>g.map(a=>a.us?{w:usWay(a.us),t:esc(usName(a.us))+' '+pct(a.us[8])}:{w:a.po[0]==='발언'&&stale(a.po)?'':a.po[5],t:esc(a.po[2])}).filter(x=>x.w);
 function drawKr(){
   const q=$('q').value.trim().toLowerCase();
   const all=[...D[2].slice(1).filter(r=>r[2]).map(r=>({code:r[2],name:r[3],us:r})),...D[3].slice(1).filter(r=>r[3]).map(r=>({code:r[3],name:r[4],po:r}))];
   const found=group(all,a=>a.code).map(g=>({g,name:g[0].name,px:g.find(a=>a.us)?.us,sg:signs(g)}))
-    .filter(o=>!q||o.g.some(a=>(a.name+' '+(a.us?a.us[1]:a.po[2]+a.po[1])).toLowerCase().includes(q)));
+    .filter(o=>!q||o.g.some(a=>(a.name+' '+(a.us?usName(a.us):a.po[2]+a.po[1])).toLowerCase().includes(q)));
   for(const b of $('kdirs').children){const d=WAYS.find(x=>x[0]===b.dataset.w);b.textContent=`${d[1]} ${d[0]} ${found.filter(o=>o.sg.some(x=>x.w===d[0])).length}`}
   const gs=found.filter(o=>!kdir||o.sg.some(x=>x.w===kdir))
     .sort((a,b)=>b.g.length-a.g.length||a.name.localeCompare(b.name,'ko'));
-  $('kr').innerHTML=`<p class="sub" style="margin:10px 0 0">${gs.length}개 종목, 연결이 많은 순서</p>`+gs.map(o=>`<details><summary><div class="r more"><strong>${esc(o.name)}</strong>${o.px?pct(o.px[12]):''}</div><p class="sub">${esc([...new Set(o.g.map(a=>a.us?a.us[1]:a.po[1]))].join(', '))}${o.px?.[11]?` · ${esc(o.px[11])}원`:''}</p>${WAYS.map(([w])=>[w,o.sg.filter(x=>x.w===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>x.t).join(', '))).join('')}</summary><div class="in">${o.g.map(a=>a.us?
-    `<div class="k"><div class="r"><strong>${esc(a.us[1])}</strong>${usWay(a.us)?way(usWay(a.us)):''}${a.us[8]?`<span class="sub">미국 하루</span>${pct(a.us[8])}`:''}</div><p>${esc(a.us[4])}</p><span class="tag">${esc(a.us[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(a.us[6])}</p>${link(a.us[7])}</div>`
+  $('kr').innerHTML=`<p class="sub" style="margin:10px 0 0">${gs.length}개 종목, 연결이 많은 순서</p>`+gs.map(o=>`<details><summary><div class="r more"><strong>${esc(o.name)}</strong>${o.px?pct(o.px[12]):''}</div><p class="sub">${esc([...new Set(o.g.map(a=>a.us?usName(a.us):a.po[1]))].join(', '))}${o.px?.[11]?` · ${esc(o.px[11])}원`:''}</p>${WAYS.map(([w])=>[w,o.sg.filter(x=>x.w===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>x.t).join(', '))).join('')}</summary><div class="in">${o.g.map(a=>a.us?
+    `<div class="k"><div class="r"><strong>${esc(usName(a.us))}</strong>${usWay(a.us)?way(usWay(a.us)):''}${a.us[8]?`<span class="sub">미국 하루</span>${pct(a.us[8])}`:''}</div><p>${esc(a.us[4])}</p><span class="tag">${esc(a.us[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(a.us[6])}</p>${link(a.us[7])}</div>`
     :`<div class="k"><div class="r"><strong>${esc(a.po[1])}: ${esc(a.po[2])}</strong>${way(a.po[5])}</div><p>${esc(a.po[6])}</p>${badge(score(a.po))} <span class="tag">${esc(a.po[0])}</span><span class="tag">${esc(a.po[7])}</span><p class="sub" style="margin-top:6px">${esc(newsAt(newsDay(a.po)))}<br>지금: ${esc(a.po[8])}</p>${link(a.po[10])}</div>`).join('')}</div></details>`).join('')
     +(gs.length?'':`<p style="padding:20px 0">${kdir?'고르신 조건에 맞는 종목이 없습니다.':'찾으시는 종목이 연결표에 없습니다.'}</p>`);
 }
