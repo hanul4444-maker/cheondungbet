@@ -38,9 +38,10 @@ p{margin:0}
 .top{background:var(--card);border-radius:16px;padding:18px 16px}
 .fig{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:14px}
 .fig b{display:block;font-size:24px;line-height:1.2}
-.idx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.idx div{background:var(--card);border-radius:14px;padding:11px 14px}
-.idx b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}
+.idx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.idx div{background:var(--card);border-radius:10px;padding:6px 2px;text-align:center}
+.idx .sub{font-size:12px;white-space:nowrap}
+.idx b{display:block;font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}
 .kr{margin-top:6px}
 .nm{display:inline-block;min-height:40px;margin:4px 6px 0 0;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:none}
 .nm[aria-expanded=true]{border-color:var(--bolt);color:var(--bolt);font-weight:700}
@@ -235,7 +236,7 @@ function drawBoard(){
   const row=(u,open)=>`<details${open?' open':''}><summary><div class="r more"><strong>${esc(u.name)}</strong>${pct(u.chg)}</div><div class="bar ${tone(u.chg)}"><i style="width:${Math.min(100,u.near).toFixed(1)}%"></i></div><p class="sub">알림 기준 ${esc(u.r[6])} · 평소의 ${esc(u.r[7])}</p></summary><div class="in">${ties(u)}</div></details>`;
   const spy=D[1].find(r=>r[9]==='참고용');
   const none='<p style="padding:12px 0">미장 시황 자료를 읽지 못했습니다. 잠시 뒤 새로고침을 눌러 주십시오.</p>';
-  $('board').innerHTML=m?`<div class="idx">${m.index.map(x=>`<div><span class="sub">${esc(x.name)}</span>${pct(x.chg)}<span class="sub">${esc(x.val)}</span></div>`).join('')}</div>`+themeList(m)+sectorList(m)+RULE
+  $('board').innerHTML=m?`<div class="idx">${m.index.map(x=>`<div><span class="sub">${esc(x.name)}</span>${pct(x.chg)}</div>`).join('')}</div>`+themeList(m)+sectorList(m)+RULE
     :`<div class="top"><div class="fig"><p><span class="sub">미국 시장 전체</span>${pct(D[0][2]?.[1]??spy?.[3])}</p></div></div>${none}`;
   $('stock').innerHTML=(hot.length?`<div class="top"><h2>${hot.length}개 종목이 알림 기준을 넘었습니다</h2></div>`:'')
    +hot.slice(0,5).map(u=>`<div class="hot">${row(u,true)}</div>`).join('')
