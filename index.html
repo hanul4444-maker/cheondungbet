@@ -60,6 +60,8 @@ summary::-webkit-details-marker{display:none}
 .way.up,.ways .up[aria-pressed=true]{background:var(--up);border-color:var(--up);color:var(--on)}
 .way.down,.ways .down[aria-pressed=true]{background:var(--down);border-color:var(--down);color:var(--on)}
 .side{display:flex;align-items:baseline;gap:9px;margin-top:7px;font-size:16px}
+.old{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.old>details:last-child{border:0}
 .rule summary{color:var(--bolt);font-size:15px}
 .k a{display:inline-block;color:var(--bolt);padding:10px 14px 4px 0;font-size:15px}
 #q{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
@@ -101,17 +103,17 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
 <input id="q" type="search" placeholder="종목 이름 찾기 (예: 삼성전자)" aria-label="종목 이름 찾기" autocomplete="off">
 <div class="chips ways" id="kdirs" style="margin-top:12px"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
-<details class="rule"><summary>유·불리는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px">유리는 호재, 불리는 악재라는 뜻입니다.<br><b>미국 종목</b>은 마지막 거래일에 평소 하루 움직임 이상으로 올랐으면 유리, 내렸으면 불리로 봅니다. 그보다 작게 움직인 날에는 표시하지 않습니다. 경쟁 관계는 엇갈림으로 두고, 약해진 연결은 표시하지 않습니다.<br><b>정책·발언</b>은 알림표에 적어 둔 유·불리입니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<details class="rule"><summary>유·불리는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px">유리는 호재, 불리는 악재라는 뜻입니다.<br><b>미국 종목</b>은 마지막 거래일에 평소 하루 움직임 이상으로 올랐으면 유리, 내렸으면 불리로 봅니다. 그보다 작게 움직인 날에는 표시하지 않습니다. 경쟁 관계는 엇갈림으로 두고, 약해진 연결은 표시하지 않습니다.<br><b>정책·발언</b>은 알림표에 적어 둔 유·불리입니다. 3개월 넘은 발언은 유·불리 개수에서 뺍니다.<br>회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="kr"></div></section>
 <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
 <div class="chips" id="chips"><button type="button" id="c0" data-k="" aria-pressed="true">전체</button><button type="button" id="c1" data-k="정책" aria-pressed="false">정책</button><button type="button" id="c2" data-k="발언" aria-pressed="false">발언</button><button type="button" id="c3" data-k="상" aria-pressed="false">중요도 상</button></div>
 <div class="chips ways" id="dirs"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
-<details class="rule"><summary>유·불리와 중요도는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px"><b>유·불리</b>는 그 소식이 회사 사업에 도움이 되는지, 부담이 되는지를 알림표에 적어 둔 것입니다. 좋은 점과 나쁜 점이 함께 있으면 엇갈림입니다.<br><b>중요도</b>는 알림표에 적힌 내용으로 점수를 매깁니다. 근거가 확인이면 2점, 보도면 1점, 기대나 테마면 0점입니다. 이미 시행·진행 중이면 1점, 금액이나 비율 숫자가 있으면 1점을 더합니다. 3점 이상이 상, 2점이 중, 나머지가 하입니다.<br>둘 다 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<details class="rule"><summary>유·불리와 중요도는 이렇게 정합니다</summary><p class="sub" style="padding-bottom:12px"><b>유·불리</b>는 그 소식이 회사 사업에 도움이 되는지, 부담이 되는지를 알림표에 적어 둔 것입니다. 좋은 점과 나쁜 점이 함께 있으면 엇갈림입니다.<br><b>중요도</b>는 알림표에 적힌 내용으로 점수를 매깁니다. 근거가 확인이면 2점, 보도면 1점, 기대나 테마면 0점입니다. 이미 시행·진행 중이면 1점, 금액이나 비율 숫자가 있으면 1점을 더합니다. 3점 이상이 상, 2점이 중, 나머지가 하입니다.<br><b>날짜</b>는 출처 기사가 나온 날이나 알림표에 적힌 날 중 늦은 쪽입니다. 3개월이 넘으면 아래로 접어 둡니다.<br>유·불리와 중요도는 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="talk"></div></section>
 <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
 <div class="chips" id="dkinds"><button type="button" data-k="" aria-pressed="true">전체</button><button type="button" data-k="국가 간" aria-pressed="false">국가 간</button><button type="button" data-k="기업 간" aria-pressed="false">기업 간</button><button type="button" data-k="본계약" aria-pressed="false">본계약만</button></div>
 <div class="chips ways" id="ddirs"><button type="button" class="up" data-w="유리" aria-pressed="false">▲ 유리</button><button type="button" class="down" data-w="불리" aria-pressed="false">▼ 불리</button><button type="button" data-w="엇갈림" aria-pressed="false">◆ 엇갈림</button></div>
-<details class="rule"><summary>계약 단계는 이런 뜻입니다</summary><p class="sub" style="padding-bottom:12px"><b>본계약</b>은 정식으로 맺은 계약입니다.<br><b>기본·예약계약</b>은 큰 틀이나 물량을 먼저 잡아 둔 것으로, 실제 주문은 따로 나옵니다.<br><b>양해각서</b>는 협력하자는 약속이며 아직 확정된 매출이 아닙니다.<br><b>축소·종료</b>는 계약이 줄었거나 끝난 것입니다.<br>유·불리는 그 계약이 국내 회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
+<details class="rule"><summary>계약 단계는 이런 뜻입니다</summary><p class="sub" style="padding-bottom:12px"><b>본계약</b>은 정식으로 맺은 계약입니다.<br><b>기본·예약계약</b>은 큰 틀이나 물량을 먼저 잡아 둔 것으로, 실제 주문은 따로 나옵니다.<br><b>양해각서</b>는 협력하자는 약속이며 아직 확정된 매출이 아닙니다.<br><b>축소·종료</b>는 계약이 줄었거나 끝난 것입니다.<br>최근 6개월 안에 맺거나 바뀐 계약을 먼저 보여 드리고, 그 전 것은 아래로 접어 둡니다. 접힌 계약도 끝났다는 소식이 없으면 이어지는 계약으로 봅니다.<br>유·불리는 그 계약이 국내 회사 사업에 도움인지 부담인지를 나눈 것이며, 주가가 오를지 내릴지를 뜻하지 않습니다.</p></details>
 <div id="deal"></div></section>
 </main>
 <footer>
@@ -137,6 +139,21 @@ const ACTIVE=/통과|시행 중|일 시행|진행 중|인상|부터 강화|대�
 const score=r=>(/^확인/.test(r[7])?2:/^보도/.test(r[7])?1:0)+(ACTIVE.test(r[8])?1:0)+(AMOUNT.test(r[6]+' '+r[8])?1:0);
 const level=n=>n>=3?'상':n===2?'중':'하';
 const badge=n=>`<span class="lv" data-l="${level(n)}">중요도 ${level(n)}</span>`;
+const when=s=>{const m=/^(\d{4})-(\d\d)(?:-(\d\d))?$/.exec(s||'');return m?`${m[1]}년 ${+m[2]}월${m[3]?` ${+m[3]}일`:''}`:s?s.replace(/^(\d{4}) /,'$1년 '):'날짜 확인 안 됨'};
+// 오래된 것 나누기: 정책·발언 3개월, 계약 6개월
+const today=()=>new Date(last||Date.now()).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+const ago=n=>{const d=new Date(today()+'T00:00Z');d.setUTCMonth(d.getUTCMonth()-n);return d.toISOString().slice(0,10)};
+const ymd=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}${d?'-'+String(d).padStart(2,'0'):''}`;
+const newest=a=>a.filter(x=>x&&x<=today()).sort().pop()||'';
+const urlDay=u=>{const m=/(?:^|\D)(20\d\d)[\/-]?(0[1-9]|1[0-2])[\/-]?(0[1-9]|[12]\d|3[01])/.exec(u||'');return m?ymd(m[1],m[2],m[3]):''};
+const added=s=>/^\d{5}$/.test(s||'')?new Date(Date.UTC(1899,11,30+ +s)).toISOString().slice(0,10):/^\d{4}-\d\d-\d\d$/.test(s||'')?s:today();
+const textDays=(t,by)=>{const a=[];const rest=String(t||'').replace(/(20\d\d)년 (\d{1,2})월(?: (\d{1,2})일)?/g,(_,y,m,d)=>{a.push(ymd(y,m,d));return ''});
+  if(by)for(const m of rest.matchAll(/(\d{1,2})월 (\d{1,2})일/g)){const d=ymd(by.slice(0,4),m[1],m[2]);a.push(d<=by?d:ymd(by.slice(0,4)-1,m[1],m[2]))}return a};
+const newsDay=r=>newest([urlDay(r[10]),...textDays(r[8],added(r[11]))]);
+const stale=r=>{const d=newsDay(r);return !!d&&d<ago(3)};
+const newsAt=d=>d?when(d)+' 소식':'날짜 확인 안 됨';
+const dealDay=r=>newest([/^\d{4}-/.test(r[5]||'')?r[5]:/^\d{4} 상반기/.test(r[5]||'')?r[5].slice(0,4)+'-06':/^\d{4} 하반기/.test(r[5]||'')?r[5].slice(0,4)+'-12':'',...textDays(r[3])])||(r[5]?'':urlDay(r[12]));
+const fold=(t,a,item,open)=>a.length?`<details class="old"${open?' open':''}><summary><div class="r more"><strong>${t}</strong><span class="sub">${a.length}건</span></div></summary>${a.map(item).join('')}</details>`:'';
 let D=null,kind='',busy=false,last=0;
 
 const usLink=l=>`<div class="k"><div class="r"><strong>${esc(l[3])}</strong>${usWay(l)?way(usWay(l)):''}<span class="sub">국내 하루</span>${pct(l[12])}</div><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`;
@@ -163,7 +180,7 @@ const side=(w,t)=>`<p class="side">${way(w)}<span>${t}</span></p>`;
 let kdir='';
 // 미국 종목: 평소 하루 움직임 이상일 때만 오름 유리·내림 불리, 경쟁 관계는 엇갈림, 약해진 연결은 뺀다
 const usWay=l=>{const c=num(l[8]);return !c||!(num(l[9])>=1)||/약해짐/.test(l[5])?'':/경쟁/.test(l[4])?'엇갈림':c>0?'유리':'불리'};
-const signs=g=>g.map(a=>a.us?{w:usWay(a.us),t:esc(a.us[1])+' '+pct(a.us[8])}:{w:a.po[5],t:esc(a.po[2])}).filter(x=>x.w);
+const signs=g=>g.map(a=>a.us?{w:usWay(a.us),t:esc(a.us[1])+' '+pct(a.us[8])}:{w:a.po[0]==='발언'&&stale(a.po)?'':a.po[5],t:esc(a.po[2])}).filter(x=>x.w);
 function drawKr(){
   const q=$('q').value.trim().toLowerCase();
   const all=[...D[2].slice(1).filter(r=>r[2]).map(r=>({code:r[2],name:r[3],us:r})),...D[3].slice(1).filter(r=>r[3]).map(r=>({code:r[3],name:r[4],po:r}))];
@@ -174,7 +191,7 @@ function drawKr(){
     .sort((a,b)=>b.g.length-a.g.length||a.name.localeCompare(b.name,'ko'));
   $('kr').innerHTML=`<p class="sub" style="margin:10px 0 0">${gs.length}개 종목, 연결이 많은 순서</p>`+gs.map(o=>`<details><summary><div class="r more"><strong>${esc(o.name)}</strong>${o.px?pct(o.px[12]):''}</div><p class="sub">${esc([...new Set(o.g.map(a=>a.us?a.us[1]:a.po[1]))].join(', '))}${o.px?.[11]?` · ${esc(o.px[11])}원`:''}</p>${WAYS.map(([w])=>[w,o.sg.filter(x=>x.w===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>x.t).join(', '))).join('')}</summary><div class="in">${o.g.map(a=>a.us?
     `<div class="k"><div class="r"><strong>${esc(a.us[1])}</strong>${usWay(a.us)?way(usWay(a.us)):''}${a.us[8]?`<span class="sub">미국 하루</span>${pct(a.us[8])}`:''}</div><p>${esc(a.us[4])}</p><span class="tag">${esc(a.us[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(a.us[6])}</p>${link(a.us[7])}</div>`
-    :`<div class="k"><div class="r"><strong>${esc(a.po[1])}: ${esc(a.po[2])}</strong>${way(a.po[5])}</div><p>${esc(a.po[6])}</p>${badge(score(a.po))} <span class="tag">${esc(a.po[0])}</span><span class="tag">${esc(a.po[7])}</span><p class="sub" style="margin-top:6px">지금: ${esc(a.po[8])}</p>${link(a.po[10])}</div>`).join('')}</div></details>`).join('')
+    :`<div class="k"><div class="r"><strong>${esc(a.po[1])}: ${esc(a.po[2])}</strong>${way(a.po[5])}</div><p>${esc(a.po[6])}</p>${badge(score(a.po))} <span class="tag">${esc(a.po[0])}</span><span class="tag">${esc(a.po[7])}</span><p class="sub" style="margin-top:6px">${esc(newsAt(newsDay(a.po)))}<br>지금: ${esc(a.po[8])}</p>${link(a.po[10])}</div>`).join('')}</div></details>`).join('')
     +(gs.length?'':`<p style="padding:20px 0">${kdir?'고르신 조건에 맞는 종목이 없습니다.':'찾으시는 종목이 연결표에 없습니다.'}</p>`);
 }
 let dir='';
@@ -183,18 +200,27 @@ function drawTalk(){
   const some=D[3].slice(1).filter(r=>r[2]&&(!kind||r[0]===kind||kind===level(score(r))));
   for(const b of $('dirs').children){const d=WAYS.find(x=>x[0]===b.dataset.w);b.textContent=`${d[1]} ${d[0]} ${some.filter(r=>r[5]===d[0]).length}`}
   const sides=g=>WAYS.map(([w])=>[w,g.filter(r=>r[5]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(r=>esc(r[4])).join(', '))).join('');
-  const gs=group(some.filter(r=>!dir||r[5]===dir),r=>r[1]+'|'+r[2]).map(g=>g.sort((a,b)=>score(b)-score(a))).sort((a,b)=>best(b)-best(a));
-  $('talk').innerHTML=gs.map(g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])}</p>${sides(g)}</summary><div class="in">${g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span><p class="sub" style="margin-top:6px">지금: ${esc(r[8])}<br>볼 소식: ${esc(r[9])}</p>${link(r[10])}</div>`).join('')}</div></details>`).join('')||'<p style="padding:20px 0">고르신 조건에 맞는 소식이 없습니다.</p>';
+  const day=g=>newest(g.map(newsDay));
+  const gs=group(some.filter(r=>!dir||r[5]===dir),r=>r[1]+'|'+r[2]).map(g=>g.sort((a,b)=>score(b)-score(a))).sort((a,b)=>day(b).localeCompare(day(a))||best(b)-best(a));
+  const item=g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])} · ${esc(newsAt(day(g)))}</p>${sides(g)}</summary><div class="in">${g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span><p class="sub" style="margin-top:6px">${esc(newsAt(newsDay(r)))}<br>지금: ${esc(r[8])}<br>볼 소식: ${esc(r[9])}</p>${link(r[10])}</div>`).join('')}</div></details>`;
+  const cut=ago(3), fresh=gs.filter(g=>day(g)>=cut), old=gs.filter(g=>day(g)&&day(g)<cut), none=!fresh.length;
+  $('talk').innerHTML=gs.length?`<p class="sub" style="margin:10px 0 0">${none?'최근 3개월 안에 나온 소식이 없습니다.':`최근 3개월 소식 ${fresh.length}건, 새 소식부터`}</p>`+fresh.map(item).join('')
+    +fold('날짜를 확인하지 못한 소식',gs.filter(g=>!day(g)),item,none)
+    +fold('3개월 넘은 정책 (아직 적용될 수 있음)',old.filter(g=>g[0][0]!=='발언'),item,none)
+    +fold('3개월 넘은 발언',old.filter(g=>g[0][0]==='발언'),item,none):'<p style="padding:20px 0">고르신 조건에 맞는 소식이 없습니다.</p>';
 }
 let dkind='',ddir='';
 // 계약 탭 칸: 구분,맺은 쪽,상대,내용,금액,체결일,단계,코드,국내 종목,방향,볼 소식,확인 정도,출처
-const when=s=>{const m=/^(\d{4})-(\d\d)(?:-(\d\d))?$/.exec(s||'');return m?`${m[1]}년 ${+m[2]}월${m[3]?` ${+m[3]}일`:''}`:s?s.replace(/^(\d{4}) /,'$1년 '):'날짜 확인 안 됨'};
 function drawDeal(){
   const some=(D[4]||[]).slice(1).filter(r=>r[3]&&(!dkind||r[0]===dkind||r[6]===dkind));
   const all=group(some,r=>r[1]+'|'+r[2]+'|'+r[3]);
   for(const b of $('ddirs').children){const d=WAYS.find(x=>x[0]===b.dataset.w);b.textContent=`${d[1]} ${d[0]} ${all.filter(g=>g.some(r=>r[9]===d[0])).length}`}
-  const gs=all.filter(g=>!ddir||g.some(r=>r[9]===ddir)).sort((a,b)=>(b[0][5]||'').localeCompare(a[0][5]||''));
-  $('deal').innerHTML=(gs.length?`<p class="sub" style="margin:10px 0 0">${gs.length}건, 최근에 맺은 순서</p>`:'')+gs.map(g=>{const r=g[0];return `<details><summary><div class="r more"><strong>${esc(r[1])} · ${esc(r[2])}</strong><span class="lv"${r[6]==='본계약'?' data-l="상"':''}>${esc(r[6])}</span></div><p>${esc(r[3])}</p><p class="sub">${esc(r[4])} · ${esc(when(r[5]))}</p>${WAYS.map(([w])=>[w,g.filter(x=>x[9]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>esc(x[8])).join(', '))).join('')}</summary><div class="in"><div class="k"><p>볼 소식: ${esc(r[10])}</p><span class="tag">${esc(r[0])}</span><span class="tag">${esc(r[11])}</span><br>${link(r[12])}</div></div></details>`}).join('')||'<p style="padding:20px 0">고르신 조건에 맞는 계약이 없습니다.</p>';
+  const gs=all.filter(g=>!ddir||g.some(r=>r[9]===ddir)).sort((a,b)=>dealDay(b[0]).localeCompare(dealDay(a[0])));
+  const item=g=>{const r=g[0],d=dealDay(r),at=r[5]?when(r[5])+(d>r[5]&&/^\d{4}-/.test(r[5])?` · 최근 진행 ${when(d)}`:''):d?when(d)+' 기사':'날짜 확인 안 됨';return `<details><summary><div class="r more"><strong>${esc(r[1])} · ${esc(r[2])}</strong><span class="lv"${r[6]==='본계약'?' data-l="상"':''}>${esc(r[6])}</span></div><p>${esc(r[3])}</p><p class="sub">${esc(r[4])} · ${esc(at)}</p>${WAYS.map(([w])=>[w,g.filter(x=>x[9]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>esc(x[8])).join(', '))).join('')}</summary><div class="in"><div class="k"><p>볼 소식: ${esc(r[10])}</p><span class="tag">${esc(r[0])}</span><span class="tag">${esc(r[11])}</span><br>${link(r[12])}</div></div></details>`};
+  const cut=ago(6), fresh=gs.filter(g=>dealDay(g[0])>=cut), old=gs.filter(g=>!fresh.includes(g)), over=g=>/종료|탈락/.test(g[0][6]), none=!fresh.length;
+  $('deal').innerHTML=gs.length?`<p class="sub" style="margin:10px 0 0">${none?'최근 6개월 안에 맺거나 바뀐 계약이 없습니다.':`최근 6개월 안에 맺거나 바뀐 계약 ${fresh.length}건, 새것부터`}</p>`+fresh.map(item).join('')
+    +fold('6개월 넘었지만 이어지는 계약',old.filter(g=>!over(g)),item,none)
+    +fold('이미 줄었거나 끝난 계약',old.filter(over),item,none):'<p style="padding:20px 0">고르신 조건에 맞는 계약이 없습니다.</p>';
 }
 function draw(){drawBoard();drawKr();drawTalk();drawDeal()}
 function say(t){$('note').hidden=!t;$('note').textContent=t}
