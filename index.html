@@ -86,6 +86,8 @@ summary::-webkit-details-marker{display:none}
 .sel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
 .sel select{font:inherit;color:inherit;width:100%;min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-overflow:ellipsis}
 .sel .on{border-color:var(--bolt);color:var(--bolt);font-weight:700}
+.words{border:0}.words summary{padding:11px 0 0}.words p+p{margin-top:4px}
+.src{margin-top:4px}.why{margin-bottom:6px}
 .now{font-size:15px;margin-top:4px}
 .strong{font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
@@ -160,7 +162,15 @@ const num=s=>{const n=parseFloat(String(s??'').replace(/[,%배+]/g,''));return i
 const tone=s=>{const n=num(s);return n>0?'up':n<0?'down':''};
 const pct=s=>num(s)===null?'<span class="sub">확인 안 됨</span>':`<b class="${tone(s)}">${esc(s)}</b>`;
 // 출처가 둘이면 칸에 빈칸으로 나눠 적는다
-const link=u=>String(u||'').split(/\s+/).filter(x=>/^https:\/\//.test(x)).map((x,i,a)=>`<a href="${esc(x)}" target="_blank" rel="noopener">출처 ${a.length>1?i+1:'보기'}</a>`).join('');
+// 매체 이름을 모르는 주소는 사이트 주소를 보이고, 비어 있으면 "출처 없음"
+const PRESS={'ajunews.com':'아주경제','alphasquare.co.kr':'알파스퀘어','asiae.co.kr':'아시아경제','bizwatch.co.kr':'비즈워치','bloter.net':'블로터','ceoscoredaily.com':'CEO스코어데일리','chosun.com':'조선일보','counterpointresearch.com':'카운터포인트리서치','dailian.co.kr':'데일리안','dailypharm.com':'데일리팜','ddaily.co.kr':'디지털데일리','dealsite.co.kr':'딜사이트','dealsitetv.com':'딜사이트경제TV','digitaltoday.co.kr':'디지털투데이','donga.com':'동아일보','economist.co.kr':'이코노미스트','edaily.co.kr':'이데일리','electimes.com':'전기신문','etnews.com':'전자신문','etoday.co.kr':'이투데이','finance-scope.com':'파이낸스스코프','finomy.com':'현대경제신문','fnnews.com':'파이낸셜뉴스','fntoday.co.kr':'파이낸스투데이','g-enews.com':'글로벌이코노믹','goodmorningcc.com':'굿모닝충청','hani.co.kr':'한겨레','hankyung.com':'한국경제','heraldcorp.com':'헤럴드경제','huffingtonpost.kr':'허프포스트코리아','ibtomato.com':'IB토마토','inews24.com':'아이뉴스24','joongang.co.kr':'중앙일보','khan.co.kr':'경향신문','koreatimes.co.kr':'코리아타임스','kpinews.kr':'KPI뉴스','kukinews.com':'쿠키뉴스','m-i.kr':'매일일보','mk.co.kr':'매일경제','motir.go.kr':'산업통상부','mt.co.kr':'머니투데이','mtn.co.kr':'머니투데이방송','newdaily.co.kr':'뉴데일리','news1.kr':'뉴스1','news2day.co.kr':'뉴스투데이','newsis.com':'뉴시스','newspim.com':'뉴스핌','newstomato.com':'뉴스토마토','nocutnews.co.kr':'노컷뉴스','radioseoul1650.com':'라디오서울','reuters.com':'로이터','samsungsdi.com':'삼성SDI','sateconomy.co.kr':'토요경제','biz.sbs.co.kr':'SBS Biz','sbs.co.kr':'SBS','sedaily.com':'서울경제','sktelecom.com':'SK텔레콤','tf.co.kr':'더팩트','thebionews.net':'더바이오','theguru.co.kr':'더구루','thelec.kr':'디일렉','topstarnews.net':'톱스타뉴스','v.daum.net':'다음 뉴스','vegannews.co.kr':'비건뉴스','viva100.com':'브릿지경제','yna.co.kr':'연합뉴스','zdnet.co.kr':'지디넷코리아'};
+const press=u=>{const h=u.replace(/^https?:\/\//,'').split(/[\/?#]/)[0].toLowerCase().replace(/^www\./,'');return PRESS[Object.keys(PRESS).find(k=>h===k||h.endsWith('.'+k))]||h};
+const link=(u,who='')=>{const a=[...new Set(String(u||'').split(/\s+/).filter(x=>/^https?:\/\//.test(x)))],n=a.map(press);
+  return `<p class="sub src">${who?esc(who)+' ':''}${a.length?'출처: '+a.map((x,i)=>`<a href="${esc(x)}" target="_blank" rel="noopener">${esc(n[i])}${n.filter(y=>y===n[i]).length>1?' '+(n.slice(0,i+1).filter(y=>y===n[i]).length):''}</a>`).join(''):'출처 없음'}</p>`};
+// 용어 사전: 카드 글에 나온 말만 나온 순서대로 최대 4개. 풀이는 70자 이하
+const WORDS={HBM:'메모리 칩을 여러 층 쌓아 자료를 아주 빠르게 주고받는 AI용 고급 메모리',HBF:'낸드를 여러 층 쌓아 저장 용량을 크게 늘린 차세대 AI용 메모리','낸드':'전원을 꺼도 자료가 남는 저장용 반도체. 스마트폰과 서버 저장장치에 쓰임','폴리실리콘':'태양광 전지와 반도체 웨이퍼를 만드는 기초 원료','양극재':'배터리의 용량과 출력을 좌우하는 핵심 소재','리액터':'송전망의 전압이 지나치게 오르지 않게 잡아 주는 전력 설비','버스덕트':'건물이나 데이터센터 안에서 전선 대신 큰 전기를 나르는 금속 통로','리드프레임':'반도체 칩을 받치고 바깥 회로와 이어 주는 얇은 금속판','연료전지':'수소나 천연가스를 태우지 않고 화학 반응으로 전기를 만드는 장치','피하주사':'정맥 대신 피부 바로 아래에 놓는 주사. 투약 시간이 짧아짐','기술수출':'신약 기술을 쓸 권리를 외국 회사에 주고 계약금과 단계별 기술료를 받는 것','의향서':'거래할 뜻을 적은 문서. 보통 구속력이 없어 확정된 계약이 아님','양해각서':'본계약 전에 협력할 뜻을 적은 문서. 보통 구속력이 없어 확정 매출이 아님','스테이블코인':'달러 같은 돈에 값을 묶어 가격이 크게 변하지 않게 만든 가상자산',SCFI:'상하이에서 출발하는 컨테이너선 운임 지수. 오르면 컨테이너 해운사에 도움',BDI:'철광석·석탄·곡물을 나르는 벌크선 운임 지수. 오르면 벌크선 회사에 도움',GWh:'전기의 양이나 배터리 용량을 재는 단위. 1GWh는 100만kWh'};
+const words=t=>{const a=Object.keys(WORDS).map(k=>[t.indexOf(k),k]).filter(x=>x[0]>=0).sort((x,y)=>x[0]-y[0]).slice(0,4);
+  return a.length?`<details class="rule words"><summary>어려운 말 풀이</summary>${a.map(([,k])=>`<p class="sub"><b>${k}</b>: ${esc(WORDS[k])}</p>`).join('')}</details>`:''};
 const day=s=>{const m=/(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${+m[2]}월 ${+m[3]}일(${'일월화수목금토'[new Date(+m[1],m[2]-1,+m[3]).getDay()]})`:''};
 const group=(rows,key)=>{const m=new Map();for(const r of rows){const k=key(r);m.has(k)?m.get(k).push(r):m.set(k,[r])}return[...m.values()]};
 const paint=m=>{document.documentElement.dataset.mode=m;$('mode').textContent=m==='day'?'🌙':'☀️';$('mode').setAttribute('aria-label',m==='day'?'야간모드로 바꾸기':'주간모드로 바꾸기');document.querySelector('meta[name=theme-color]').content=m==='day'?'#f3f0fa':'#15121d'};
@@ -288,9 +298,10 @@ const RULE=`<details class="rule" style="margin-top:22px"><summary>국내 종목
 const popFor=ns=>{const ls=ns.map(n=>D[2][n]), l0=ls[0], rest=D[2].slice(1).filter(l=>l[2]===l0[2]&&!ls.includes(l)&&!/약해짐/.test(l[5]));
   const po=D[3].slice(1).filter(r=>r[3]===l0[2]&&(within(newsDay(r),SPAN)||soon(r)));
   return `<div class="r"><strong>${esc(l0[3])}</strong>${l0[11]?`<span class="sub">${esc(l0[11])}원</span>`:''}${pct(l0[12])}</div>`
-   +ls.map(l=>`<div><p><b>${esc(usName(l))}</b> ${usWay(l)?way(usWay(l)):''}</p><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p>${link(l[7])}</div>`).join('')
+   +ls.map(l=>`<div><p><b>${esc(usName(l))}</b> ${usWay(l)?way(usWay(l)):''}</p><p>${esc(l[4])}</p><span class="tag">${esc(l[5])}</span><p class="sub" style="margin-top:6px">볼 소식: ${esc(l[6])}</p></div>`).join('')
    +(rest.length?`<div class="sub">다른 연결: ${esc([...new Set(rest.map(usName))].join(', '))}</div>`:'')
-   +(po.length?`<div class="sub">정책·발언: ${po.map(r=>`${esc(r[2])}(${esc(r[5])})`).join(', ')}</div>`:'')};
+   +(po.length?`<div class="sub">정책·발언: ${po.map(r=>`${esc(r[2])}(${esc(r[5])})`).join(', ')}</div>`:'')
+   +`<div>${words(ls.map(l=>l[4]+' '+l[6]).join(' '))}${ls.map(l=>link(l[7],ls.length>1?usName(l):'')).join('')}</div>`};
 const pick=e=>{const b=e.target.closest('.nm');if(!b||!D)return;
   const box=b.closest('.k'), was=b.getAttribute('aria-expanded')==='true';
   box.querySelector('.pop')?.remove();for(const x of box.querySelectorAll('.nm'))x.setAttribute('aria-expanded','false');
@@ -312,7 +323,12 @@ function drawTalk(){
   // 접힌 줄에도 지금 단계와 다음 날짜를 보인다. 종목마다 단계가 다르면 어느 종목의 단계인지 밝힌다
   const now=g=>{const r=g[0],many=new Set(g.map(x=>x[8])).size>1,n=g.map(x=>[nextDay(x),x]).filter(x=>x[0]).sort((a,b)=>a[0].localeCompare(b[0]))[0],k=n&&left(n[0]);
     return `<p class="now">지금${many?`(${esc(r[4])})`:''}: ${esc(r[8].replace(/ ?\([^()]*기준\)/,''))}</p>`+(n?`<p class="now"><b>다음 날짜: ${esc(when(n[0]).replace(today().slice(0,4)+'년 ',''))}${k===null?'':k?` (${k}일 뒤)`:' (오늘)'}</b></p>`:'')};
-  const item=g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])} · ${esc(newsAt(day(g)))}${fresher(day(g))}</p>${now(g)}${sides(g)}</summary><div class="in">${g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span><p class="sub" style="margin-top:6px">${esc(newsAt(newsDay(r)))}<br>지금: ${esc(r[8])}<br>볼 소식: ${esc(r[9])}</p>${link(r[10])}</div>`).join('')}</div></details>`;
+  // 모든 종목이 같은 항목(지금·볼 소식·출처)은 종목 카드들 아래에 한 번만, 종목마다 다른 항목은 종목 카드에 둔다
+  const cards=g=>{const f=[r=>newsAt(newsDay(r)),r=>'지금: '+(r[8]||''),r=>'볼 소식: '+(r[9]||''),r=>r[10]||''], one=f.map(x=>g.length>1&&new Set(g.map(x)).size===1);
+    const info=(r,w)=>{const a=f.slice(0,3).filter((x,i)=>one[i]===w).map(x=>esc(x(r)));return a.length?`<p class="sub" style="margin-top:6px">${a.join('<br>')}</p>`:''};
+    const w=words(g.map(r=>[r[2],r[6],r[8],r[9]].join(' ')).join(' ')), all=g.length>1?info(g[0],true)+w+(one[3]?link(g[0][10]):''):'';
+    return g.map(r=>`<div class="k"><div class="r"><strong>${esc(r[4])}</strong>${way(r[5])}</div><p>${esc(r[6])}</p>${badge(score(r))} <span class="tag">${esc(r[7])}</span>${info(r,false)}${g.length>1?'':w}${one[3]?'':link(r[10])}</div>`).join('')+(all?`<div class="k">${all}</div>`:'')};
+  const item=g=>`<details><summary><div class="r more"><strong>${esc(g[0][2])}</strong>${badge(best(g))}</div><p class="sub">${esc(g[0][1])} · ${esc(newsAt(day(g)))}${fresher(day(g))}</p>${now(g)}${sides(g)}</summary><div class="in">${cards(g)}</div></details>`;
   // 결정일이 2주 안인 것을 가까운 순으로 먼저, 그다음 새 소식부터
   const dueAt=g=>g.filter(soon).map(nextDay).sort()[0]||'', due=per===''?gs.filter(dueAt).sort((a,b)=>dueAt(a).localeCompare(dueAt(b))):[], rest=gs.filter(g=>!due.includes(g));
   $('talk').innerHTML=(due.length?`<h3>2주 안에 결정</h3><p class="sub">${due.length}건, 가까운 날짜부터</p>${due.map(item).join('')}`:'')
@@ -320,7 +336,7 @@ function drawTalk(){
     ||`<p style="padding:20px 0">${per==='0'?'오늘 날짜로 적힌 소식이 없습니다.':'고르신 조건에 맞는 소식이 없습니다.'}</p>`;
 }
 let dkind='',ddir='',dper='';
-// 계약 탭 칸: 구분,맺은 쪽,상대,내용,금액,체결일,단계,코드,국내 종목,방향,볼 소식,확인 정도,출처
+// 계약 탭 칸: 구분,맺은 쪽,상대,내용,금액,체결일,단계,코드,국내 종목,방향,볼 소식,확인 정도,출처,추가한 날,자동 기록,왜
 function drawDeal(){
   const news=(g,p)=>g.some(r=>within(dealDay(r),p)), due=g=>g.some(r=>near(dealNext(r))), shown=(g,p)=>p===''?news(g,SPAN)||due(g):news(g,p);
   const any=group((D[4]||[]).slice(1).filter(r=>r[3]),r=>r[1]+'|'+r[2]+'|'+r[3]).filter(g=>shown(g,'')).filter(([r])=>!dkind||r[0]===dkind||r[6]===dkind||dkind==='효력'&&live(r));
@@ -329,7 +345,7 @@ function drawDeal(){
   fill('dkind',dkind,[['','종류 전체'],['효력','효력 있음'],['국가 간','국가 간'],['기업 간','기업 간'],['본계약','본계약만']]);
   fill('ddir',ddir,[['','호재·악재'],...WAYS.map(([w])=>[w,`${w} ${all.filter(g=>g.some(r=>r[9]===w)).length}건`])]);
   const gs=all.filter(g=>!ddir||g.some(r=>r[9]===ddir)).sort((a,b)=>dealDay(b[0]).localeCompare(dealDay(a[0])));
-  const item=g=>{const r=g[0],d=dealDay(r),nx=dealNext(r),at=r[5]?when(r[5])+(d>r[5]&&/^\d{4}-/.test(r[5])?` · 최근 진행 ${when(d)}`:''):d?when(d)+' 기사':'날짜 확인 안 됨';return `<details><summary><div class="r more"><strong>${esc(r[1])} · ${esc(r[2])}</strong><span class="lv"${r[6]==='본계약'?' data-l="상"':''}>${esc(r[6])}</span></div><p>${esc(r[3])}</p><p class="sub">${live(r)?'<span class="live">● 효력 있음</span> · ':''}${esc(r[4])} · ${esc(at)}${fresher(d)}</p>${nx?`<p class="now"><b>다음 날짜: ${esc(when(nx).replace(today().slice(0,4)+'년 ',''))}${left(nx)===null?'':left(nx)?` (${left(nx)}일 뒤)`:' (오늘)'}</b></p>`:''}${WAYS.map(([w])=>[w,g.filter(x=>x[9]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>esc(x[8])).join(', '))).join('')}</summary><div class="in"><div class="k"><p>볼 소식: ${esc(r[10])}</p><span class="tag">${esc(r[0])}</span><span class="tag">${esc(r[11])}</span><br>${link(r[12])}</div></div></details>`};
+  const item=g=>{const r=g[0],d=dealDay(r),nx=dealNext(r),at=r[5]?when(r[5])+(d>r[5]&&/^\d{4}-/.test(r[5])?` · 최근 진행 ${when(d)}`:''):d?when(d)+' 기사':'날짜 확인 안 됨';return `<details><summary><div class="r more"><strong>${esc(r[1])} · ${esc(r[2])}</strong><span class="lv"${r[6]==='본계약'?' data-l="상"':''}>${esc(r[6])}</span></div><p>${esc(r[3])}</p><p class="sub">${live(r)?'<span class="live">● 효력 있음</span> · ':''}${esc(r[4])} · ${esc(at)}${fresher(d)}</p>${nx?`<p class="now"><b>다음 날짜: ${esc(when(nx).replace(today().slice(0,4)+'년 ',''))}${left(nx)===null?'':left(nx)?` (${left(nx)}일 뒤)`:' (오늘)'}</b></p>`:''}${WAYS.map(([w])=>[w,g.filter(x=>x[9]===w)]).filter(x=>x[1].length).map(([w,l])=>side(w,l.map(x=>esc(x[8])).join(', '))).join('')}</summary><div class="in"><div class="k">${[...new Set(g.filter(x=>(x[15]||'').trim()).map(x=>`<p class="why"><b>왜 ${esc(x[9])}인가:</b> ${esc(x[15])}</p>`))].join('')}<p>볼 소식: ${esc(r[10])}</p><span class="tag">${esc(r[0])}</span><span class="tag">${esc(r[11])}</span>${words([r[3],r[6],...g.map(x=>x[15]||''),r[10]].join(' '))}${link(r[12])}</div></div></details>`};
   const top=gs.filter(g=>g.some(r=>r[9]==='강한호재')&&live(g[0])).sort((a,b)=>won(b[0][4])-won(a[0][4])), etc=gs.filter(g=>!top.includes(g));
   const soonest=dper===''?etc.filter(due).sort((a,b)=>dealNext(a[0]).localeCompare(dealNext(b[0]))):[], rest=etc.filter(g=>!soonest.includes(g));
   const span=dper===''?'최근 2주':dper==='0'?'오늘':dper==='3'?'최근 3일':'최근 일주일';
@@ -342,12 +358,12 @@ function draw(){drawBoard();drawTalk();drawDeal()}
 function say(t){$('note').hidden=!t;$('note').textContent=t}
 const stamp=ms=>new Date(ms).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
 
-const LISTS=['board','stock','talk','deal'], nameOf=d=>(d.querySelector('summary strong')||d.querySelector('summary')).textContent;
+const LISTS=['board','stock','talk','deal'], nameOf=d=>d.classList.contains('words')?'풀이 '+[d.parentElement.closest('details'),d.closest('.k')].map(x=>x?.querySelector('strong')?.textContent||'').join(' '):(d.querySelector('summary strong')||d.querySelector('summary')).textContent;
 function redraw(){ // 새로 그려도 펼쳐 둔 것은 그대로 둔다
   const open=LISTS.map(i=>new Set([...$(i).querySelectorAll('details[open]')].map(nameOf)));
   const on=b=>b.closest('.k').querySelector('strong').textContent+b.textContent+!!b.closest('.near'), picked=LISTS.map(i=>new Set([...$(i).querySelectorAll('.nm[aria-expanded=true]')].map(on)));
   draw();
-  LISTS.forEach((i,n)=>{$(i).querySelectorAll('details').forEach(d=>{if(open[n].has(nameOf(d)))d.open=true});for(const b of $(i).querySelectorAll('.nm'))if(picked[n].has(on(b)))b.click()});
+  LISTS.forEach((i,n)=>{for(const b of $(i).querySelectorAll('.nm'))if(picked[n].has(on(b)))b.click();$(i).querySelectorAll('details').forEach(d=>{if(open[n].has(nameOf(d)))d.open=true})});
 }
 const API='https://script.google.com/macros/s/AKfycbw9PlZ3dXzRTYtoCHF_MNTn0aeV86Te7pf3WHRpNy5Zk_zZWYKtKaBAZGcoc69ViuowyQ/exec';
 const call=async(f,v)=>(await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f,v})})).json();
