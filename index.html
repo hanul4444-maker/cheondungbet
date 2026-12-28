@@ -97,6 +97,19 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 #login input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin-bottom:10px}
 #login button{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--bolt);color:var(--on);font-weight:700}
 #lmsg{color:var(--up);min-height:1.5em;margin-top:10px}
+/* ==벳 공통 디자인 v1== 트렌벳·천둥벳·골든벳이 함께 쓰는 색·글자·너비. 고칠 때는 세 도구를 함께 고친다 */
+:root{color-scheme:dark;--bg:#15121d;--card:#211c2d;--line:#393149;--ink:#f5f2fa;--dim:#b5abc7;--bolt:#cdb8ff;--on:#1c1430;--up:#ff6b70;--down:#6fb0ff;--live:#7fe0a8;--amber:#ffcf5c;--track:#322a42;--warn:#43283a;
+--w:1000px;--side:max(16px,calc((100% - var(--w))/2));--icon:36px;--title:28px;--tap:44px;--h2:24px;--h3:20px;--text:16px;--small:14px}
+:root[data-mode=day]{color-scheme:light;--bg:#f3f0fa;--card:#fff;--line:#d5cde4;--ink:#1b1526;--dim:#5d5470;--bolt:#6337c9;--on:#fff;--up:#cf1f35;--down:#1560c2;--live:#0a7440;--amber:#b45309;--track:#ddd5ec;--warn:#ffe1e4}
+@media(max-width:640px){:root{--icon:32px;--title:24px;--tap:40px;--h2:22px;--h3:18px}}
+body{background:var(--bg);color:var(--ink);font:var(--text)/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:calc(var(--w) + 32px)}
+header{min-height:var(--tap)}
+h1{font-size:var(--title)}h2{font-size:var(--h2)}h3{font-size:var(--h3)}
+header svg{width:var(--icon);height:var(--icon)}
+#mode{order:1;width:var(--tap);height:var(--tap)}#again{min-height:var(--tap)}
+nav{border:0}.head::after{content:"";position:absolute;left:50%;bottom:0;width:100vw;margin-left:-50vw;border-bottom:1px solid var(--line)}
+/* ==끝== */
 [hidden]{display:none!important}
 </style>
 </head>
