@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>천둥벳</title>
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-title" content="천둥벳"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,7 +15,13 @@
 :root[data-mode=day]{color-scheme:light;--bg:#f3f0fa;--card:#fff;--line:#d5cde4;--ink:#1b1526;--dim:#5d5470;--bolt:#6337c9;--up:#cf1f35;--down:#1560c2;--on:#fff;--track:#ddd5ec;--warn:#ffe1e4;--live:#0a7440}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
-.wrap{max-width:760px;margin:auto;padding:18px 16px 48px}
+.wrap{max-width:760px;margin:auto;padding:0 16px 48px}
+html{scroll-padding-top:120px}
+.head{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;padding:8px 16px 0}
+.pager{margin:0 -16px}.page{padding:0 16px}
+.pager.moving{position:relative;overflow:hidden}.pager.moving>.page,.ghost{will-change:transform;backface-visibility:hidden}
+.ghost{position:absolute;inset:0;overflow:hidden;background:var(--bg);pointer-events:none}
+@media(pointer:coarse){body{touch-action:pan-y pinch-zoom}}
 header{display:flex;align-items:center;gap:8px}
 h1{white-space:nowrap;font:400 30px/1.05 "Black Han Sans","Apple SD Gothic Neo",sans-serif;margin:0;flex:1}
 header svg{width:36px;height:36px;border-radius:9px;flex:none}
@@ -25,10 +31,10 @@ button{cursor:pointer}
 #mode{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:22px;background:none;font-size:20px;line-height:1;flex:none}
 #again{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--bolt);color:var(--on);font-weight:700;flex:none}
 #again:disabled{opacity:.55}
-#when{margin:8px 0 14px;color:var(--dim);font-size:14px}
-#note{background:var(--warn);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}
-#note a{color:var(--bolt)}
-nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0 -16px 16px;padding:0 16px}
+.when{padding-top:10px;margin:0 0 14px;color:var(--dim);font-size:14px}
+.note{background:var(--warn);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.note a{color:var(--bolt)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);margin:4px -16px 0;padding:0 16px}
 nav button{min-height:48px;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);font-weight:500;padding:0}
 nav [aria-selected=true]{color:var(--ink);border-color:var(--bolt);font-weight:700}
 h2{font-size:25px;line-height:1.25;margin:0 0 6px}
@@ -96,24 +102,26 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 </head>
 <body>
 <div class="wrap">
+<div class="head">
 <header>
 <svg aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2a1f47"/><path d="M55 46 41 63l8 2-15 25 10-2-5 6 25-31-9-2 13-16z" fill="#ffe45c"/><path d="M56 62l10 7-3 5 14 13-7-12 4-5-13-12z" fill="#ffe45c"/><path d="M42 65l-13 5 1 5-11 9 15-7 0-5 9-4z" fill="#ffe45c"/><g fill="#cdbff0"><circle cx="31" cy="38" r="15"/><circle cx="52" cy="28" r="20"/><circle cx="73" cy="38" r="14"/><rect x="30" y="34" width="44" height="19" rx="6"/></g><g fill="#fff"><circle cx="30" cy="35" r="12"/><circle cx="50" cy="25" r="17"/><circle cx="70" cy="35" r="11"/><rect x="29" y="30" width="42" height="17"/></g></svg>
 <h1>천둥벳</h1><button id="mode" type="button" aria-label="주간모드로 바꾸기">☀️</button><button id="again" type="button">새로고침</button>
 </header>
+<nav id="menu" role="tablist">
+<button role="tab" id="t0" aria-controls="p0" aria-selected="true">미장 테마</button>
+<button role="tab" id="t1" aria-controls="p1" aria-selected="false">미장 종목</button>
+<button role="tab" id="t2" aria-controls="p2" aria-selected="false">정책·발언</button>
+<button role="tab" id="t3" aria-controls="p3" aria-selected="false">계약</button>
+</nav>
+</div>
 <form id="login" hidden>
 <label for="pw">비밀번호를 넣어 주십시오.</label>
 <input type="text" name="username" value="cheondungbet" autocomplete="username" aria-label="사용자 이름" hidden>
 <input id="pw" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required>
 <button type="submit" id="go">들어가기</button><p id="lmsg" role="alert"></p>
 </form>
-<div id="app"><p id="when" role="status">알림표를 불러오고 있습니다.</p>
-<div id="note" hidden></div>
-<nav role="tablist">
-<button role="tab" id="t0" aria-controls="p0" aria-selected="true">미장 테마</button>
-<button role="tab" id="t1" aria-controls="p1" aria-selected="false">미장 종목</button>
-<button role="tab" id="t2" aria-controls="p2" aria-selected="false">정책·발언</button>
-<button role="tab" id="t3" aria-controls="p3" aria-selected="false">계약</button>
-</nav>
+<div id="app"><div class="pager"><div class="page"><p id="when" class="when" role="status">알림표를 불러오고 있습니다.</p>
+<div id="note" class="note" hidden></div>
 <main>
 <section id="p0" role="tabpanel" aria-labelledby="t0"><div id="board"></div></section>
 <section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
@@ -130,7 +138,7 @@ footer{margin-top:32px;color:var(--dim);font-size:14px}
 <footer>
 <p>오름은 빨강, 내림은 파랑입니다. 주가는 구글 금융 자료이며 최대 20분 늦을 수 있습니다. 매수·매도 신호가 아닌 확인용 화면입니다.</p>
 </footer>
-</div></div>
+</div></div></div></div>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -332,7 +340,7 @@ const API='https://script.google.com/macros/s/AKfycbw9PlZ3dXzRTYtoCHF_MNTn0aeV86
 const call=async(f,v)=>(await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f,v})})).json();
 let token='';try{token=localStorage.getItem('cd_token')||''}catch(e){}
 const keep=t=>{token=t;try{t?localStorage.setItem('cd_token',t):localStorage.removeItem('cd_token')}catch(e){}};
-const gate=on=>{$('login').hidden=!on;$('app').hidden=on;$('again').hidden=on;if(on)$('pw').focus()};
+const gate=on=>{$('login').hidden=!on;$('app').hidden=$('menu').hidden=on;$('again').hidden=on;if(on)$('pw').focus()};
 const SAID={wrong:'비밀번호가 맞지 않습니다.',many:'틀린 시도가 많아 잠시 잠갔습니다. 10분 뒤 다시 해 주십시오.',setup:'구글에 비밀번호가 아직 없습니다. 스크립트 속성의 PASSWORD를 확인해 주십시오.',busy:'잠시 뒤 다시 눌러 주십시오.'};
 $('login').onsubmit=async e=>{
   e.preventDefault();$('go').disabled=true;$('go').textContent='확인하는 중';$('lmsg').textContent='';
@@ -356,8 +364,74 @@ async function load(){
   $('when').textContent=D?`미국 ${day(D[0][1]?.[1])||'거래일 확인 안 됨'} 거래 기준 · ${stamp(last)}에 읽음`:'아직 읽은 자료가 없습니다.';
   busy=false;$('again').disabled=false;$('again').textContent='새로고침';
 }
-const tabs=[0,1,2,3];
-tabs.forEach(i=>$('t'+i).onclick=()=>{tabs.forEach(j=>{$('p'+j).hidden=i!==j;$('t'+j).setAttribute('aria-selected',i===j)});scrollTo(0,0)});
+/* 책장 넘기기: 보던 화면의 사진(.ghost)을 떠 두고 그 자리에 옆 화면을 띄운 뒤, 둘을 나란히 붙여 손가락만큼 움직인다.
+   끝까지 넘기지 않으면 보던 화면을 보던 자리로 되돌린다. 제목과 메뉴(.head)는 움직이지 않는다 */
+const tabs=[0,1,2,3], pager=document.querySelector('.pager'), page=pager.querySelector('.page'), GAP=14;
+let tab=0, turn=null;
+const light=i=>tabs.forEach(j=>$('t'+j).setAttribute('aria-selected',i===j));
+const open=i=>{tab=i;tabs.forEach(j=>{$('p'+j).hidden=i!==j});light(i)};
+const slide=(el,x,ms)=>{el.style.transition=ms?`transform ${ms}ms cubic-bezier(.22,.75,.3,1)`:'none';el.style.transform=`translate3d(${x}px,0,0)`};
+const move=(x,ms=0)=>{const t=turn;slide(page,t.ghost?x+t.dir*t.w:x,ms);if(t.ghost)slide(t.ghost,x,ms)};
+function begin(to,dir){
+  turn={to,dir,from:tab,y:scrollY,w:pager.offsetWidth+GAP};
+  if(to===undefined)return;
+  const ghost=document.createElement('div'), copy=page.cloneNode(true), now=page.querySelectorAll('select');
+  copy.querySelectorAll('select').forEach((s,i)=>{s.selectedIndex=now[i].selectedIndex});
+  copy.querySelectorAll('[hidden]').forEach(e=>e.remove());
+  copy.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  copy.style.transform=`translateY(${-scrollY}px)`;
+  ghost.className='ghost';ghost.setAttribute('aria-hidden','true');ghost.append(copy);turn.ghost=ghost;
+  pager.style.height=Math.max(200,innerHeight-document.querySelector('.head').offsetHeight)+'px';
+  pager.classList.add('moving');pager.append(ghost);
+  open(to);light(turn.from);move(0);scrollTo(0,0);
+}
+function finish(){
+  const t=turn;if(!t)return;clearTimeout(t.timer);turn=null;
+  if(t.ghost&&!t.go)open(t.from);
+  page.style.cssText='';pager.style.height='';pager.classList.remove('moving');
+  if(t.ghost){scrollTo(0,t.go?0:t.y);t.ghost.remove()}
+}
+function settle(go){
+  const t=turn, ms=matchMedia('(prefers-reduced-motion:reduce)').matches?120:300;
+  t.go=go;if(t.ghost)light(go?t.to:t.from);
+  void page.offsetWidth;move(go?-t.dir*t.w:0,ms);t.timer=setTimeout(finish,ms+30);
+}
+tabs.forEach(i=>$('t'+i).onclick=()=>{
+  finish();
+  if(i===tab||!matchMedia('(pointer:coarse)').matches){open(i);scrollTo(0,0);return}
+  begin(i,i>tab?1:-1);settle(true);
+});
+page.addEventListener('touchmove',()=>{},{passive:false}); // 아이폰이 옆으로 미는 동안 위아래 움직임을 멈출 수 있게 미리 알린다
+addEventListener('touchstart',e=>{
+  if($('app').hidden)return;
+  if(turn&&!turn.timer){settle(false);return} // 미는 중에 다른 손가락이 닿으면 되돌린다
+  finish();
+  // 두 손가락 확대 중이면 밀기로 보지 않는다
+  if(e.touches.length>1||(window.visualViewport?.scale||1)>1.05)return;
+  const el=e.target, s=e.touches[0], picked=String(getSelection());let lock=false, trail=[[0,Date.now()]];
+  const off=()=>{el.removeEventListener('touchmove',on);el.removeEventListener('touchend',end);el.removeEventListener('touchcancel',end)};
+  const on=m=>{
+    if(m.touches.length>1){if(!lock)off();return}
+    const dx=m.touches[0].clientX-s.clientX, dy=m.touches[0].clientY-s.clientY;
+    if(!lock){
+      if(Math.hypot(dx,dy)<8)return;
+      if(Math.abs(dx)<Math.abs(dy)*1.2||String(getSelection())!==picked){off();return}
+      lock=true;const dir=dx<0?1:-1;begin(tabs[tab+dir],dir);
+    }
+    if(m.cancelable)m.preventDefault();
+    if(!turn||turn.timer)return;
+    trail.push([dx,Date.now()]);if(trail.length>6)trail.shift();
+    // 옆 화면이 있는 쪽으로는 손가락 그대로, 더 갈 곳이 없는 쪽으로는 조금만 따라간다
+    move(turn.ghost&&dx*turn.dir<0?dx:dx*.22);
+  };
+  const end=()=>{
+    off();if(!lock||!turn||turn.timer)return;
+    const [x,at]=trail[trail.length-1], [x0,at0]=trail[0], v=Date.now()-at<80?(x-x0)/Math.max(1,at-at0):0, far=-x*turn.dir;
+    settle(!!turn.ghost&&(far>innerWidth*.25&&-v*turn.dir>-.2||far>24&&-v*turn.dir>.3));
+  };
+  // 옆 화면을 띄우면 손가락 밑의 글이 숨으므로, 창이 아니라 그 글에 직접 귀를 붙인다
+  el.addEventListener('touchmove',on,{passive:false});el.addEventListener('touchend',end);el.addEventListener('touchcancel',end);
+},{passive:true});
 $('board').onclick=$('stock').onclick=pick;
 $('per').onchange=e=>{per=e.target.value;if(D)drawTalk()};
 $('kind').onchange=e=>{kind=e.target.value;if(D)drawTalk()};
@@ -369,6 +443,12 @@ $('again').onclick=load;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
 load();
 setInterval(()=>{if(!document.hidden&&token)load()},300000);
+// 예전 화면이 남아 있으면 새 화면을 연다. 올린 시각을 서버에 물어 지금 화면보다 새것이면 한 번만 다시 연다
+const newer=async()=>{try{
+  const r=await fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}), at=r.ok?Date.parse(r.headers.get('last-modified')):0;
+  if(at>Date.parse(document.lastModified)+1000&&new URLSearchParams(location.search).get('v')!==String(at))location.replace(location.pathname+'?v='+at);
+}catch(e){}};
+newer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});
 }
 </script>
 </body>
