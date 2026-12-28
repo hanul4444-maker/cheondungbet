@@ -249,7 +249,7 @@ function sectorList(m){
     +(m.lost.length?`<p class="sub" style="margin-top:10px">확인하지 못한 업종: ${m.lost.map(r=>esc(r[2])).join(', ')}</p>`:''):'');
 }
 function bigList(m){
-  return `<h3>크게 오른 종목</h3>`+(!m.big?'<p style="padding:12px 0">거래대금 자료를 읽지 못해 이번에는 보여 드리지 못합니다.</p>':
+  return `<h3>크게 오른 종목</h3>`+(!m.big?'<p style="padding:12px 0">거래대금 자료를 읽지 못했습니다. 잠시 뒤 새로고침을 눌러 주십시오.</p>':
     `<p class="sub">미국 대형주와 테마 대표 종목 ${m.count??''}개 가운데 ${BIG}% 이상 오르고 거래대금이 ${m.min}억 달러 이상인 종목입니다.</p>`
    +(m.big.length?m.big.slice(0,8).map(x=>bigRow(x,m)).join('')+(m.big.length>8?`<details class="old"><summary><div class="r more"><strong>더 보기</strong><span class="sub">${m.big.length-8}개</span></div></summary><div class="in">${m.big.slice(8).map(x=>bigRow(x,m)).join('')}</div></details>`:''):`<p style="padding:12px 0">해당하는 종목이 없습니다.</p>`));
 }
@@ -362,15 +362,20 @@ $('login').onsubmit=async e=>{
   if(r?.token){keep(r.token);$('pw').value='';gate(false);load()}
   else $('lmsg').textContent=SAID[r?.error]||'구글과 연결되지 않습니다. 잠시 뒤 다시 눌러 주십시오.';
 };
+// 거래대금 표(일곱째)는 따로 읽어 와서 혼자 빠질 때가 있다. 빠지면 같은 거래일에 읽어 둔 것을 쓴다
+const hasWide=t=>num(t?.[6]?.[3]?.[7])!==null, wait=ms=>new Promise(r=>setTimeout(r,ms));
+const keepWide=t=>{if(!hasWide(t)&&hasWide(D)&&D[0][1]?.[1]===t[0][1]?.[1])t[6]=D[6];return t};
 async function load(){
   if(busy)return;
   if(!token){gate(true);return}
   busy=true;$('again').disabled=true;$('again').textContent='읽는 중';
   let why='구글과 연결되지 않습니다. 잠시 뒤 새로고침을 눌러 주십시오.';
   try{
-    const j=await call('getData',token);
+    let j=await call('getData',token);
     if(j.error==='login'){keep('');gate(true)}
-    if(j.tabs){const same=D&&JSON.stringify(D)===JSON.stringify(j.tabs);D=j.tabs;last=j.at;if(!same)redraw()}
+    const put=()=>{const t=keepWide(j.tabs), same=D&&JSON.stringify(D)===JSON.stringify(t);D=t;last=j.at;if(!same)redraw()};
+    if(j.tabs)put();
+    for(let i=0;i<2&&j.tabs&&!hasWide(D);i++){await wait(3000);const k=await call('getData',token).catch(()=>0);if(k?.tabs){j=k;put()}}
     why=j.error==='read'?'지금은 알림표를 읽지 못했습니다. 잠시 뒤 새로고침을 눌러 주십시오.':'';
   }catch(e){}
   say(why);
