@@ -87,7 +87,7 @@ function row(s){
   const bar=el('div','bar'),f=el('i',hit?'hit':'');f.style.width=(s.has?Math.min(100,p/s.close*100):0)+'%';bar.append(f);
   box.append(line,bar);d.append(box);
  });
- const foot=el('div','lv');foot.append(el('small','',`${s.code} · 등록 ${s.added}`+(s.has?` · 가격 기준 ${s.closeDate}`:'')));d.append(foot);
+ const foot=el('div','lv');foot.append(el('small','',`${s.code} · 등록 ${s.added}`+(s.has?(s.reached?` · ${s.closeDate} 확인`:` · ${s.closeDate} 종가`):'')));d.append(foot);
  return d;
 }
 const order={
