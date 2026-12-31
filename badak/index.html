@@ -38,30 +38,77 @@ header button{height:var(--tap);min-width:var(--tap);border:1px solid var(--line
 .bar{height:7px;background:var(--track);border-radius:99px;margin:8px 0 4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--bolt)}.bar i.hit{background:var(--up)}
 small{color:var(--dim);font-size:var(--small)}
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+input[type=search],select{height:var(--tap);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;padding:0 12px}
+.find{display:flex;gap:8px}.find input{flex:1;min-width:0}
+.chips{display:flex;gap:6px;margin-top:8px}
+.chips button{flex:1;min-height:var(--tap);border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:inherit;font-size:var(--small);padding:0 4px}
+.chips button.on{background:var(--ink);color:var(--bg);font-weight:700}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;min-height:56px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{display:block}summary .r{text-align:right;flex:none}
+details .lv{margin:0;padding:10px 12px}
+.tag.near{background:var(--amber)}.tag.wait{background:var(--track);color:var(--ink)}
+.empty{color:var(--dim);text-align:center;padding:30px 0}
 </style></head><body><div class="head"><header><img src="icon.png?v=2" alt=""><h1>바닥벳</h1><button id="mode" type="button"></button><button type="button" onclick="location.reload()">새로고침</button></header></div>
 <main>
 <p class="sub" id="sub">불러오는 중…</p>
+<div class="tools">
+<div class="find"><input type="search" id="q" placeholder="종목명·코드 검색" aria-label="종목 검색">
+<select id="sort" aria-label="정렬"><option value="gap">가까운 순</option><option value="name">이름순</option><option value="new">최근 등록순</option></select></div>
+<div class="chips" id="chips"></div></div>
 <div id="list"></div>
 <p class="sub">현재가 자동 갱신과 알림은 아직 연결 전입니다. 표시 가격은 적힌 날짜의 종가입니다.</p>
 </main><script>
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const $=i=>document.getElementById(i);
+const NEAR=10; // 다음 등록가까지 10% 이내면 '임박'
+const FILTERS=[['all','전체'],['hit','도달'],['near','임박'],['wait','대기']];
+let items=[],filter='all';
+// gap: 아직 닿지 않은 다음 가격까지 더 내려야 하는 비율
+function prep(s){
+ const lv=[...s.levels].sort((a,b)=>b-a),has=s.close>0;
+ const hits=has?lv.filter(p=>s.close<=p).length:0,next=lv[hits];
+ const gap=has&&next?(1-next/s.close)*100:null;
+ const state=hits?'hit':gap!==null&&gap<=NEAR?'near':'wait';
+ return {...s,levels:lv,has,hits,next,gap,state};
+}
+function row(s){
+ const d=el('details'),sm=el('summary'),l=el('div'),r=el('div','r');
+ l.append(el('b','',s.name),el('small','',s.has?won(s.close):'가격 없음'));
+ const label=s.state==='hit'?`${s.hits}차 도달`:s.state==='near'?'임박':'대기';
+ r.append(el('span','tag '+s.state,label),el('br'),el('small','',s.gap!==null?`${s.next.toLocaleString('ko-KR')}까지 -${s.gap.toFixed(1)}%`:s.has?'모든 가격 도달':''));
+ sm.append(l,r);d.append(sm);
+ s.levels.forEach((p,i)=>{
+  const hit=i<s.hits,box=el('div','lv'),line=el('div','row');
+  line.append(el('b','',`${i+1}차 ${won(p)}`),el('small','',hit?'도달':s.has?`-${((1-p/s.close)*100).toFixed(1)}%`:''));
+  const bar=el('div','bar'),f=el('i',hit?'hit':'');f.style.width=(s.has?Math.min(100,p/s.close*100):0)+'%';bar.append(f);
+  box.append(line,bar);d.append(box);
+ });
+ const foot=el('div','lv');foot.append(el('small','',`${s.code} · 등록 ${s.added}`+(s.has?` · ${s.closeDate} 종가`:'')));d.append(foot);
+ return d;
+}
+const order={
+ gap:(a,b)=>(b.hits>0)-(a.hits>0)||(a.gap??1e9)-(b.gap??1e9),
+ name:(a,b)=>a.name.localeCompare(b.name,'ko'),
+ new:(a,b)=>b.added.localeCompare(a.added)
+};
+function draw(){
+ const q=$('q').value.trim().toLowerCase();
+ const found=items.filter(s=>(s.name+' '+s.code).toLowerCase().includes(q));
+ $('chips').replaceChildren(...FILTERS.map(([k,n])=>{
+  const c=el('button',k===filter?'on':'',`${n} ${found.filter(s=>k==='all'||s.state===k).length}`);
+  c.type='button';c.onclick=()=>{filter=k;draw()};return c;}));
+ const shown=found.filter(s=>filter==='all'||s.state===filter).sort(order[$('sort').value]);
+ $('list').replaceChildren(...(shown.length?shown.map(row):[el('p','empty','해당하는 종목이 없습니다.')]));
+}
+$('q').oninput=draw;$('sort').onchange=draw;
 fetch('list.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
- document.getElementById('sub').textContent=`등록 ${d.stocks.length}종목 · 목록 갱신 ${d.updated}`;
- for(const s of d.stocks){
-  const card=el('section','card'),top=el('div','top'),l=el('div'),r=el('div','price',won(s.close));
-  l.append(el('div','name',s.name),el('div','code',s.code));
-  r.append(el('div','code',s.closeDate+' 종가'));top.append(l,r);card.append(top);
-  s.levels.forEach((p,i)=>{
-   const hit=s.close<=p,box=el('div','lv'),row=el('div','row');
-   row.append(el('b','',`${i+1}차 ${won(p)}`),el('span','tag'+(hit?' hit':''),hit?'도달':'대기'));
-   const bar=el('div','bar'),f=el('i',hit?'hit':'');f.style.width=Math.min(100,p/s.close*100)+'%';bar.append(f);
-   box.append(row,bar,el('small','',hit?'등록가 이하':`종가에서 ${((1-p/s.close)*100).toFixed(1)}% 더 내려오면 도달`));
-   card.append(box);
-  });
-  document.getElementById('list').append(card);
- }
-}).catch(()=>document.getElementById('sub').textContent='목록을 불러오지 못했습니다. 새로고침해 주세요.');
+ items=d.stocks.map(prep);
+ $('sub').textContent=`등록 ${items.length}종목 · 목록 갱신 ${d.updated}`;draw();
+}).catch(()=>$('sub').textContent='목록을 불러오지 못했습니다. 새로고침해 주세요.');
 const root=document.documentElement,mb=document.getElementById('mode');
 const paint=()=>{const day=root.dataset.mode==='day';mb.textContent=day?'🌙':'☀️';mb.setAttribute('aria-label',day?'야간모드로 바꾸기':'주간모드로 바꾸기');document.querySelector('meta[name=theme-color]').content=day?'#f3f0fa':'#15121d'};
 mb.onclick=()=>{root.dataset.mode=root.dataset.mode==='day'?'night':'day';try{localStorage.setItem('badak-mode',root.dataset.mode)}catch(e){}paint()};paint();
