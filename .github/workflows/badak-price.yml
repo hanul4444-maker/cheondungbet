@@ -1,0 +1,29 @@
+name: 바닥벳 가격 갱신
+on:
+  schedule:
+    - cron: "3-59/10 0-6 * * 1-5"   # 한국시간 평일 09:03~15:53, 10분 간격
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["badak/list.json", "badak/update_prices.py", ".github/workflows/badak-price.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: badak-price
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 가격 조회
+        run: |
+          git fetch -q --depth 1 origin badak-data && git show FETCH_HEAD:prices.json > /tmp/old.json || echo "{}" > /tmp/old.json
+          python3 badak/update_prices.py badak/list.json /tmp/old.json /tmp/prices.json
+      - name: 저장 (badak-data 가지에 한 건만 남김)
+        run: |
+          mkdir /tmp/data && cp /tmp/prices.json /tmp/data/ && cd /tmp/data
+          git init -q && git checkout -q -b badak-data
+          git config user.name badak-bot && git config user.email badak-bot@users.noreply.github.com
+          git add prices.json && git commit -qm "가격 갱신"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" badak-data

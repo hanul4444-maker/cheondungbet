@@ -59,7 +59,7 @@ details .lv{margin:0;padding:10px 12px}
 <select id="sort" aria-label="정렬"><option value="gap">가까운 순</option><option value="name">이름순</option><option value="new">최근 등록순</option></select></div>
 <div class="chips" id="chips"></div></div>
 <div id="list"></div>
-<p class="sub">현재가 자동 갱신과 알림은 아직 연결 전입니다. 표시 가격은 적힌 날짜의 종가입니다.</p>
+<p class="sub">가격은 평일 장중 약 10분 간격 자동 확인이며 더 늦어질 수 있습니다. 알림은 없습니다. 주문 전에는 증권 앱의 현재가를 확인하세요.</p>
 </main><script>
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
@@ -70,24 +70,24 @@ let items=[],filter='all';
 // gap: 아직 닿지 않은 다음 가격까지 더 내려야 하는 비율
 function prep(s){
  const lv=[...s.levels].sort((a,b)=>b-a),has=s.close>0;
- const hits=has?lv.filter(p=>s.close<=p).length:0,next=lv[hits];
+ const hits=lv.filter(p=>(has&&s.close<=p)||s.reached?.[p]).length,next=lv[hits];
  const gap=has&&next?(1-next/s.close)*100:null;
  const state=hits?'hit':gap!==null&&gap<=NEAR?'near':'wait';
  return {...s,levels:lv,has,hits,next,gap,state};
 }
 function row(s){
- const d=el('details'),sm=el('summary'),l=el('div'),r=el('div','r');
+ const d=el('details');d.dataset.code=s.code;const sm=el('summary'),l=el('div'),r=el('div','r');
  l.append(el('b','',s.name),el('small','',s.has?won(s.close):'가격 없음'));
  const label=s.state==='hit'?`${s.hits}차 도달`:s.state==='near'?'임박':'대기';
  r.append(el('span','tag '+s.state,label),el('br'),el('small','',s.gap!==null?`${s.next.toLocaleString('ko-KR')}까지 -${s.gap.toFixed(1)}%`:s.has?'모든 가격 도달':''));
  sm.append(l,r);d.append(sm);
  s.levels.forEach((p,i)=>{
   const hit=i<s.hits,box=el('div','lv'),line=el('div','row');
-  line.append(el('b','',`${i+1}차 ${won(p)}`),el('small','',hit?'도달':s.has?`-${((1-p/s.close)*100).toFixed(1)}%`:''));
+  line.append(el('b','',`${i+1}차 ${won(p)}`),el('small','',hit?(s.reached?.[p]?s.reached[p]+' 도달':'도달'):s.has?`-${((1-p/s.close)*100).toFixed(1)}%`:''));
   const bar=el('div','bar'),f=el('i',hit?'hit':'');f.style.width=(s.has?Math.min(100,p/s.close*100):0)+'%';bar.append(f);
   box.append(line,bar);d.append(box);
  });
- const foot=el('div','lv');foot.append(el('small','',`${s.code} · 등록 ${s.added}`+(s.has?` · ${s.closeDate} 종가`:'')));d.append(foot);
+ const foot=el('div','lv');foot.append(el('small','',`${s.code} · 등록 ${s.added}`+(s.has?` · 가격 기준 ${s.closeDate}`:'')));d.append(foot);
  return d;
 }
 const order={
@@ -105,10 +105,17 @@ function draw(){
  $('list').replaceChildren(...(shown.length?shown.map(row):[el('p','empty','해당하는 종목이 없습니다.')]));
 }
 $('q').oninput=draw;$('sort').onchange=draw;
-fetch('list.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
- items=d.stocks.map(prep);
- $('sub').textContent=`등록 ${items.length}종목 · 목록 갱신 ${d.updated}`;draw();
-}).catch(()=>$('sub').textContent='목록을 불러오지 못했습니다. 새로고침해 주세요.');
+const PRICES='https://raw.githubusercontent.com/hanul4444-maker/cheondungbet/badak-data/prices.json';
+const get=u=>fetch(u+'?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
+function load(){
+ Promise.all([get('list.json'),get(PRICES).catch(()=>null)]).then(([d,q])=>{
+  items=d.stocks.map(s=>{const p=q?.prices?.[s.code];return prep(p?{...s,close:p.price,closeDate:p.at,reached:p.hits}:s)});
+  $('sub').textContent=`등록 ${items.length}종목 · `+(q?`가격 확인 ${q.at}`+(q.missing?` · 조회 실패 ${q.missing}종목`:''):'자동 가격을 불러오지 못해 지난 종가 표시');
+  const open=new Set([...document.querySelectorAll('#list details[open]')].map(x=>x.dataset.code));
+  draw();document.querySelectorAll('#list details').forEach(x=>x.open=open.has(x.dataset.code));
+ }).catch(()=>$('sub').textContent='목록을 불러오지 못했습니다. 새로고침해 주세요.');
+}
+load();setInterval(load,120000);
 const root=document.documentElement,mb=document.getElementById('mode');
 const paint=()=>{const day=root.dataset.mode==='day';mb.textContent=day?'🌙':'☀️';mb.setAttribute('aria-label',day?'야간모드로 바꾸기':'주간모드로 바꾸기');document.querySelector('meta[name=theme-color]').content=day?'#f3f0fa':'#15121d'};
 mb.onclick=()=>{root.dataset.mode=root.dataset.mode==='day'?'night':'day';try{localStorage.setItem('badak-mode',root.dataset.mode)}catch(e){}paint()};paint();
