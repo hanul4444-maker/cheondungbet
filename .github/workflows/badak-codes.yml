@@ -1,32 +1,32 @@
-name: 바닥벳 가격 갱신
+name: 바닥벳 이름표 갱신
 on:
   schedule:
-    - cron: "3-59/10 0-6 * * 1-5"   # 한국시간 평일 09:03~15:53, 10분 간격
+    - cron: "30 23 * * 0-4"   # 한국시간 평일 08:30
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["badak/list.json", "badak/update_prices.py", ".github/workflows/badak-price.yml"]
+    paths: ["badak/update_codes.py", ".github/workflows/badak-codes.yml"]
 permissions:
   contents: write
 concurrency:
-  group: badak-price
+  group: badak-codes
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: 가격 조회
+      - name: 이름표 받기
         run: |
           if git fetch -q --depth 1 origin badak-data; then
-            git show FETCH_HEAD:prices.json > /tmp/old.json
             git show FETCH_HEAD:codes.json > /tmp/codes.json || rm -f /tmp/codes.json
           fi
-          python3 badak/update_prices.py badak/list.json /tmp/old.json /tmp/prices.json /tmp/codes.json
+          python3 badak/update_codes.py /tmp/codes.json
+          test -s /tmp/codes.json
       - name: 저장 (badak-data 가지에 한 건만 남김)
         run: |
-          mkdir /tmp/data && cp /tmp/prices.json /tmp/data/ && { cp /tmp/codes.json /tmp/data/ || true; } && cd /tmp/data
+          mkdir /tmp/data && cp /tmp/codes.json /tmp/data/ && cd /tmp/data
           git init -q && git checkout -q -b badak-data
           git config user.name badak-bot && git config user.email badak-bot@users.noreply.github.com
-          git add . && git commit -qm "가격 갱신"
+          git add . && git commit -qm "이름표 갱신"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" badak-data
