@@ -51,9 +51,28 @@ summary b{display:block}summary .r{text-align:right;flex:none}
 details .lv{margin:0;padding:10px 12px}
 .tag.near{background:var(--amber)}.tag.wait{background:var(--track);color:var(--ink)}
 .empty{color:var(--dim);text-align:center;padding:30px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.panel input{width:100%;height:var(--tap);border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;padding:0 12px;margin:4px 0 10px}
+.panel label{font-size:var(--small);color:var(--dim)}.two{display:flex;gap:8px}.two label{flex:1;min-width:0}
+.act{min-height:var(--tap);border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;padding:0 16px}
+.act.main{width:100%;background:var(--bolt);color:var(--on);border:0;font-weight:700}.act:disabled{opacity:.6}
+#addbtn{width:100%;margin-bottom:10px}.msg{font-size:var(--small);min-height:1.4em;margin:8px 0 0}
+.panel a{color:var(--bolt)}.btnrow{display:flex;gap:8px}
 </style></head><body><div class="head"><header><img src="icon.png?v=2" alt=""><h1>바닥벳</h1><button id="mode" type="button"></button><button type="button" onclick="location.reload()">새로고침</button></header></div>
 <main>
 <p class="sub" id="sub">불러오는 중…</p>
+<button type="button" class="act main" id="addbtn">＋ 종목 추가</button>
+<section class="panel" id="setup" hidden>
+<p class="sub">이 기기에서 처음 한 번만 <b>등록 열쇠</b>를 넣어 주세요. 열쇠는 이 기기에만 저장됩니다.</p>
+<form id="keyform"><label for="key">등록 열쇠</label><input id="key" type="password" autocomplete="off" required>
+<button class="act main">열쇠 저장</button></form><p class="msg" id="keymsg" role="alert"></p></section>
+<section class="panel" id="form" hidden>
+<form id="addform" autocomplete="off">
+<label for="nm">종목명 또는 6자리 코드</label><input id="nm" list="codes" required><datalist id="codes"></datalist>
+<div class="two"><label>1차 가격<input id="p1" inputmode="numeric" required></label><label>2차 가격 (선택)<input id="p2" inputmode="numeric"></label></div>
+<button class="act main" id="save">저장</button></form>
+<p class="msg" id="msg" role="alert"></p>
+<button type="button" class="act" id="forget">이 기기에서 열쇠 지우기</button></section>
 <div class="tools">
 <div class="find"><input type="search" id="q" placeholder="종목명·코드 검색" aria-label="종목 검색">
 <select id="sort" aria-label="정렬"><option value="gap">가까운 순</option><option value="name">이름순</option><option value="new">최근 등록순</option></select></div>
@@ -87,7 +106,9 @@ function row(s){
   const bar=el('div','bar'),f=el('i',hit?'hit':'');f.style.width=(s.has?Math.min(100,p/s.close*100):0)+'%';bar.append(f);
   box.append(line,bar);d.append(box);
  });
- const foot=el('div','lv');foot.append(el('small','',`${s.code} · 등록 ${s.added}`+(s.has?(s.reached?` · ${s.closeDate} 확인`:` · ${s.closeDate} 종가`):'')));d.append(foot);
+ const foot=el('div','lv');
+ const btns=el('div','btnrow'),ed=el('button','act','가격 수정'),rm=el('button','act','삭제');
+ ed.type=rm.type='button';ed.onclick=()=>openForm(s);rm.onclick=()=>remove(s);btns.append(ed,rm);foot.append(btns);foot.append(el('small','',`${s.code} · 등록 ${s.added}`+(s.has?(s.reached?` · ${s.closeDate} 확인`:` · ${s.closeDate} 종가`):'')));d.append(foot);
  return d;
 }
 const order={
@@ -107,8 +128,81 @@ function draw(){
 $('q').oninput=draw;$('sort').onchange=draw;
 const PRICES='https://raw.githubusercontent.com/hanul4444-maker/cheondungbet/badak-data/prices.json';
 const get=u=>fetch(u+'?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
+const API='https://api.github.com/repos/hanul4444-maker/cheondungbet/contents/badak/list.json';
+const DATA='https://raw.githubusercontent.com/hanul4444-maker/cheondungbet/badak-data/';
+let key='';try{key=localStorage.getItem('badak-key')||''}catch(e){}
+let names=[],saved=null; // saved: 방금 이 기기에서 저장한 목록
+const gh=(opt={})=>fetch(API+(opt.method?'':'?ref=main&t='+Date.now()),{...opt,cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'}});
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const enc=t=>btoa(Array.from(new TextEncoder().encode(t),c=>String.fromCharCode(c)).join(''));
+async function readList(){
+ if(key){const r=await gh();if(r.ok)return JSON.parse(dec((await r.json()).content));}
+ const d=await get('list.json');
+ return saved&&saved.rev>(d.rev||0)?saved:d;
+}
+// 최신 목록을 받아 고친 뒤 저장. 그사이 다른 곳에서 바뀌면 한 번 더 시도
+async function writeList(change,note){
+ for(let i=0;i<2;i++){
+  const r=await gh();if(!r.ok)throw r.status;
+  const f=await r.json(),d=JSON.parse(dec(f.content));
+  change(d.stocks);d.updated=today();d.rev=Date.now();
+  const w=await gh({method:'PUT',body:JSON.stringify({message:note,sha:f.sha,branch:'main',content:enc(JSON.stringify(d,null,1)+'\n')})});
+  if(w.ok){saved=d;return d}
+  if(w.status!==409)throw w.status;
+ }
+ throw 409;
+}
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
+const why=c=>c===401?'열쇠가 맞지 않거나 기간이 끝났습니다.':c===403||c===404?'열쇠에 저장 권한이 없습니다. 권한 설정을 확인해 주세요.':'저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
+function findStock(v){
+ const t=v.trim(),flat=x=>x.replace(/\s/g,'').toUpperCase();
+ if(/^\d[0-9A-Z]{5}$/i.test(t)){const n=names.find(x=>x[1]===t.toUpperCase());return n?{name:n[0],code:n[1]}:names.length?null:{name:t,code:t.toUpperCase()}}
+ const n=names.find(x=>flat(x[0])===flat(t))||items.filter(s=>flat(s.name)===flat(t)).map(s=>[s.name,s.code])[0];
+ return n?{name:n[0],code:n[1]}:null;
+}
+async function loadNames(){
+ if(names.length)return;
+ try{names=(await get(DATA+'codes.json')).items;$('codes').replaceChildren(...names.map(n=>{const o=el('option');o.value=n[0];o.label=n[1];return o}))}catch(e){}
+}
+function openForm(s){
+ $('form').hidden=!key;$('setup').hidden=!!key;
+ if(!key){scrollTo(0,0);return}
+ loadNames();$('msg').textContent=s?'가격을 고치고 저장을 눌러 주세요.':'';
+ $('nm').value=s?s.name:'';$('p1').value=s?s.levels[0]:'';$('p2').value=s?s.levels[1]??'':'';
+ scrollTo(0,0);(s?$('p1'):$('nm')).focus();
+}
+async function remove(s){
+ if(!key){openForm();return}
+ if(!confirm(s.name+'을(를) 바닥벳에서 삭제할까요?'))return;
+ try{await writeList(st=>{const i=st.findIndex(x=>x.code===s.code);if(i>=0)st.splice(i,1)},'바닥벳: 삭제 '+s.name);load()}catch(c){alert(why(c))}
+}
+$('addbtn').onclick=()=>{if(!$('form').hidden||!$('setup').hidden){$('form').hidden=$('setup').hidden=true}else openForm()};
+$('keyform').onsubmit=async e=>{
+ e.preventDefault();key=$('key').value.trim();$('keymsg').textContent='확인 중…';
+ let code=0;try{const r=await gh();code=r.ok?200:r.status}catch(x){}
+ if(code!==200){key='';$('keymsg').textContent=why(code);return}
+ try{localStorage.setItem('badak-key',key)}catch(x){}
+ $('key').value='';$('keymsg').textContent='';openForm();load();
+};
+$('forget').onclick=()=>{key='';try{localStorage.removeItem('badak-key')}catch(e){}$('form').hidden=true};
+$('addform').onsubmit=async e=>{
+ e.preventDefault();await loadNames();
+ const st=findStock($('nm').value),num=v=>Number(v.replace(/[,\s원]/g,''));
+ const levels=[...new Set([$('p1').value,$('p2').value].filter(v=>v.trim()).map(num))].sort((a,b)=>b-a);
+ if(!st){$('msg').textContent='종목을 찾지 못했습니다. 6자리 코드로 적어 주세요.';return}
+ if(!levels.length||levels.some(p=>!Number.isInteger(p)||p<=0)){$('msg').textContent='가격은 숫자로 적어 주세요.';return}
+ $('save').disabled=true;$('msg').textContent='저장 중…';
+ try{
+  let had=false;
+  await writeList(list=>{const old=list.find(x=>x.code===st.code);had=!!old;
+   if(old){old.levels=levels;old.added=today()}else list.push({name:st.name,code:st.code,levels,added:today()})},'바닥벳: 등록 '+st.name);
+  $('msg').textContent=`${st.name} ${had?'가격을 바꿨습니다':'추가했습니다'}. 현재가는 1~5분 뒤 표시됩니다.`;
+  $('nm').value=$('p1').value=$('p2').value='';load();
+ }catch(c){$('msg').textContent=why(c)}
+ $('save').disabled=false;
+};
 function load(){
- Promise.all([get('list.json'),get(PRICES).catch(()=>null)]).then(([d,q])=>{
+ Promise.all([readList(),get(PRICES).catch(()=>null)]).then(([d,q])=>{
   items=d.stocks.map(s=>{const p=q?.prices?.[s.code];return prep(p?{...s,close:p.price,closeDate:p.at,reached:p.hits}:s)});
   $('sub').textContent=`등록 ${items.length}종목 · `+(q?`가격 확인 ${q.at}`+(q.missing?` · 조회 실패 ${q.missing}종목`:''):'자동 가격을 불러오지 못해 지난 종가 표시');
   const open=new Set([...document.querySelectorAll('#list details[open]')].map(x=>x.dataset.code));
