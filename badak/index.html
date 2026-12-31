@@ -4,27 +4,42 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="바닥벳">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png?v=2">
 <title>바닥벳</title>
+<meta name="theme-color" content="#15121d">
+<link rel="icon" href="icon.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem("badak-mode")==="day"?"day":"night"}catch(e){}</script>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#16181d;--sub:#6b7280;--line:#e5e7eb;--hit:#e11d48;--wait:#2563eb}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#191c22;--ink:#f3f4f6;--sub:#9ca3af;--line:#2a2f38;--hit:#fb7185;--wait:#60a5fa}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Malgun Gothic",sans-serif;padding:env(safe-area-inset-top) 14px 30px}
-main{max-width:520px;margin:0 auto}h1{font-size:26px;margin:18px 0 2px}
-.sub{color:var(--sub);font-size:13px;margin:0 0 14px}
+/* ==벳 공통 디자인 v1== 트렌벳·천둥벳·골든벳이 함께 쓰는 색·글자·너비. 고칠 때는 세 도구를 함께 고친다 */
+:root{color-scheme:dark;--bg:#15121d;--card:#211c2d;--line:#393149;--ink:#f5f2fa;--dim:#b5abc7;--bolt:#cdb8ff;--on:#1c1430;--up:#ff6b70;--down:#6fb0ff;--live:#7fe0a8;--amber:#ffcf5c;--track:#322a42;--warn:#43283a;
+--w:1000px;--side:max(16px,calc((100% - var(--w))/2));--icon:36px;--title:28px;--tap:44px;--h2:24px;--h3:20px;--text:16px;--small:14px}
+:root[data-mode=day]{color-scheme:light;--bg:#f3f0fa;--card:#fff;--line:#d5cde4;--ink:#1b1526;--dim:#5d5470;--bolt:#6337c9;--on:#fff;--up:#cf1f35;--down:#1560c2;--live:#0a7440;--amber:#b45309;--track:#ddd5ec;--warn:#ffe1e4}
+@media(max-width:640px){:root{--icon:32px;--title:24px;--tap:40px;--h2:22px;--h3:18px}}
+body{background:var(--bg);color:var(--ink);font:var(--text)/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:env(safe-area-inset-top) 0 30px}
+main{max-width:calc(var(--w) + 32px);margin:0 auto;padding:0 16px}
+.head{border-bottom:1px solid var(--line);margin-bottom:14px}
+header{display:flex;align-items:center;gap:8px;min-height:var(--tap);max-width:calc(var(--w) + 32px);margin:0 auto;padding:10px 16px}
+header img{width:var(--icon);height:var(--icon);border-radius:9px}
+h1{flex:1;margin:0;font:400 var(--title)/1.05 "Black Han Sans","Apple SD Gothic Neo",sans-serif}
+header button{height:var(--tap);min-width:var(--tap);border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:inherit;padding:0 12px}
+:focus-visible{outline:2px solid var(--bolt);outline-offset:2px}
+.sub{color:var(--dim);font-size:var(--small);margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.name{font-size:19px;font-weight:700}.code{color:var(--sub);font-size:12px}
-.price{font-size:19px;font-weight:700;text-align:right}
+.name{font-size:var(--h3);font-weight:700}.code{color:var(--dim);font-size:var(--small)}
+.price{font-size:var(--h3);font-weight:700;text-align:right}
 .lv{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tag{font-size:12px;font-weight:700;border:1px solid currentColor;border-radius:99px;padding:2px 9px;color:var(--wait)}
-.tag.hit{color:var(--hit)}
-.bar{height:7px;background:var(--line);border-radius:99px;margin:8px 0 4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--wait)}.bar i.hit{background:var(--hit)}
-small{color:var(--sub)}
-</style></head><body><main>
-<h1>⚓ 바닥벳</h1>
+.tag{font-size:var(--small);font-weight:700;background:var(--bolt);color:var(--on);border-radius:6px;padding:1px 9px}
+.tag.hit{background:var(--up)}
+.bar{height:7px;background:var(--track);border-radius:99px;margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bolt)}.bar i.hit{background:var(--up)}
+small{color:var(--dim);font-size:var(--small)}
+</style></head><body><div class="head"><header><img src="icon.png?v=2" alt=""><h1>바닥벳</h1><button id="mode" type="button"></button><button type="button" onclick="location.reload()">새로고침</button></header></div>
+<main>
 <p class="sub" id="sub">불러오는 중…</p>
 <div id="list"></div>
 <p class="sub">현재가 자동 갱신과 알림은 아직 연결 전입니다. 표시 가격은 적힌 날짜의 종가입니다.</p>
@@ -47,4 +62,7 @@ fetch('list.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).the
   document.getElementById('list').append(card);
  }
 }).catch(()=>document.getElementById('sub').textContent='목록을 불러오지 못했습니다. 새로고침해 주세요.');
+const root=document.documentElement,mb=document.getElementById('mode');
+const paint=()=>{const day=root.dataset.mode==='day';mb.textContent=day?'🌙':'☀️';mb.setAttribute('aria-label',day?'야간모드로 바꾸기':'주간모드로 바꾸기');document.querySelector('meta[name=theme-color]').content=day?'#f3f0fa':'#15121d'};
+mb.onclick=()=>{root.dataset.mode=root.dataset.mode==='day'?'night':'day';try{localStorage.setItem('badak-mode',root.dataset.mode)}catch(e){}paint()};paint();
 </script></body></html>
