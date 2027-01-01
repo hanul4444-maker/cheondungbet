@@ -50,7 +50,8 @@ summary{display:flex;justify-content:space-between;align-items:center;gap:10px;p
 summary::-webkit-details-marker{display:none}
 summary b{display:block}summary .r{text-align:right;flex:none}
 details .lv{margin:0;padding:10px 12px}
-.ph{display:inline-block;font-size:var(--small);font-weight:700;margin-top:2px}.ph.down{color:var(--down)}.ph.ready{color:var(--amber)}.ph.up{color:var(--up)}.ph.end{color:var(--dim)}
+.ph{display:inline-block;font-size:var(--small);font-weight:700;margin-top:2px}.ph.down{color:var(--down)}.ph.ready{color:var(--amber)}.ph.up{color:var(--up)}.ph.try{color:var(--amber)}
+table.tr{width:100%;border-collapse:collapse;font-size:var(--small);margin:8px 0}table.tr td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}table.tr td:nth-child(2){text-align:right;font-weight:700;white-space:nowrap}table.tr td:nth-child(3){text-align:right;color:var(--dim)}.ph.end{color:var(--dim)}
 .sig{padding:3px 0}.sig.bad{opacity:.5;text-decoration:line-through}
 .tag.near{background:var(--amber)}.tag.wait{background:var(--track);color:var(--ink)}
 .empty{color:var(--dim);text-align:center;padding:30px 0}
@@ -94,7 +95,8 @@ const won=n=>n.toLocaleString('ko-KR')+'원';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const $=i=>document.getElementById(i);
 const NEAR=10; // 다음 등록가까지 10% 이내면 '임박'
-const FILTERS=[['all','전체'],['hit','도달'],['near','임박'],['wait','대기'],['up','반등']];
+const FILTERS=[['all','전체'],['hit','도달'],['near','임박'],['wait','대기'],['up','상승']];
+const TREND={up:'🔺 상승',try:'🟡 시도',down:'🔻 하락'};
 // 신호: 명세 v3.0 핵심 10개. 확인=반등 확인, 나머지=준비
 const SIG={1:['전저점 회복',1],2:['RSI 다이버전스',0],3:['거래량 고갈 후 급증',1],4:['저점 상승',0],5:['MACD 막대 반전',0],6:['아래꼬리+거래량',0],7:['하락 추세선 돌파',1],8:['직전 고점 돌파',1],9:['쌍바닥 완성',1],10:['돌파 후 첫 눌림목',1]};
 const PHASE={down:'🔻 내려오는 중',ready:'🟡 준비',up:'🔺 반등 확인',end:'감시 종료'};
@@ -121,6 +123,24 @@ function watchOf(s){
  return {start:b.d[best],left:Math.max(0,left),list,phase};
 }
 const md=d=>d.slice(5).replace('-','/');
+// 추세 카드: 상태와 기준 가격은 일봉 마감 기준, '지금 상태'는 화면의 현재가와 비교
+function trendCard(s){
+ const t=s.trend,box=el('div','lv'),head=el('div','row');
+ head.append(el('b','ph '+t.s,{up:'🔺 상승 추세',try:'🟡 전환 시도',down:'🔻 하락 추세'}[t.s]),el('small','',`일봉 ${md(asof)} 마감 기준`));box.append(head);
+ const tb=el('table','tr'),add=(name,p,note)=>{if(p==null)return;const r=el('tr');r.append(el('td','',name),el('td','',won(p)),el('td','',note));tb.append(r)};
+ const pct=p=>`${s.close>=p?'+':''}${((s.close/p-1)*100).toFixed(1)}%`;
+ const at=(p,below)=>!s.has?'':s.close>=p?`✅ 위 (${pct(p)})`:`${below||'⛔ 아래'} (${pct(p)})`;
+ add('120일선',t.m120,at(t.m120,'⛔ 아직 아래'));
+ add(t.s==='up'?'직전 돌파선':'넘어야 할 고점',t.line,at(t.line));
+ add('20일선',t.m20,at(t.m20));add('60일선',t.m60,at(t.m60));
+ if(t.stop!=null)add(t.s==='up'?'추세 깨짐 기준':'시도 취소 기준',t.stop,'이 아래 마감 시 해제');
+ else add('최근 최저가',t.bp,`${md(t.bd)} 저가`);
+ s.levels.forEach((p,i)=>add(s.levels.length>1?`바닥라인 ${i+1}차`:'바닥라인',p,s.has?`현재가와 ${pct(p)}`+(i<s.hits?' · 도달':''):''));
+ box.append(tb);
+ const flow=[`${md(t.bd)} 최저`];if(t.td)flow.push(`${md(t.td)} 저점 높아짐`);if(t.ud)flow.push(`${md(t.ud)} 직전 고점 돌파`);
+ box.append(el('small','',`흐름: ${flow.join(' → ')}`));
+ return box;
+}
 let items=[],filter='all';
 // gap: 아직 닿지 않은 다음 가격까지 더 내려야 하는 비율
 function prep(s){
@@ -128,7 +148,7 @@ function prep(s){
  const hits=lv.filter(p=>(has&&s.close<=p)||s.reached?.[p]).length,next=lv[hits];
  const gap=has&&next?(1-next/s.close)*100:null;
  const state=hits?'hit':gap!==null&&gap<=NEAR?'near':'wait';
- return {...s,levels:lv,has,hits,next,gap,state,watch:watchOf({...s,levels:lv})};
+ return {...s,levels:lv,has,hits,next,gap,state,watch:watchOf({...s,levels:lv}),trend:sigs[s.code]?.t};
 }
 function row(s){
  const d=el('details');d.dataset.code=s.code;const sm=el('summary'),l=el('div'),r=el('div','r');
@@ -136,14 +156,15 @@ function row(s){
  const label=s.state==='hit'?`${s.hits}차 도달`:s.state==='near'?'임박':'대기';
  r.append(el('span','tag '+s.state,label),el('br'),el('small','',s.gap!==null?`${s.next.toLocaleString('ko-KR')}까지 -${s.gap.toFixed(1)}%`:s.has?'모든 가격 도달':''));
  const w=s.watch;
- if(w&&w.phase!=='end')l.append(el('br'),el('span','ph '+w.phase,PHASE[w.phase]));
+ if(s.trend)l.append(el('br'),el('span','ph '+s.trend.s,TREND[s.trend.s]));
  sm.append(l,r);d.append(sm);
+ if(s.trend)d.append(trendCard(s));
  if(w){
   const box=el('div','lv'),head=el('div','row');
-  head.append(el('b','',PHASE[w.phase]),el('small','',`${md(w.start)}부터 감시`+(w.phase==='end'?'':` · ${w.left}일 남음`)));box.append(head);
+  head.append(el('b','','바닥 신호 · '+PHASE[w.phase]),el('small','',`${md(w.start)}부터 감시`+(w.phase==='end'?'':` · ${w.left}일 남음`)));box.append(head);
   w.list.forEach(x=>{const line=el('div','row sig'+(x.bad?' bad':''));line.append(el('span','',`${x.up?'🔺':'🟡'} ${x.name}`),el('small','',x.bad?`${md(x.day)} · ${md(x.bad)} 무효`:md(x.day)));box.append(line)});
   if(!w.list.length)box.append(el('small','','아직 나온 신호가 없습니다.'));
-  box.append(el('small','',`일봉 ${md(asof)} 마감 기준 · 상태 표시이며 매수 신호가 아닙니다.`));d.append(box);
+  box.append(el('small','','상태 표시이며 매수 신호가 아닙니다.'));d.append(box);
  }else if(s.hits){const box=el('div','lv');box.append(el('small','',sigs[s.code]?'신호 감시: 바닥 도달이 일봉에 아직 반영되지 않았습니다.':'신호 감시: 일봉 자료가 없습니다.'));d.append(box)}
  s.levels.forEach((p,i)=>{
   const hit=i<s.hits,box=el('div','lv'),line=el('div','row');
@@ -164,7 +185,7 @@ const order={
 function draw(){
  const q=$('q').value.trim().toLowerCase();
  const found=items.filter(s=>(s.name+' '+s.code).toLowerCase().includes(q));
- const is=(s,k)=>k==='all'||(k==='up'?s.watch?.phase==='up':s.state===k);
+ const is=(s,k)=>k==='all'||(k==='up'?s.trend?.s==='up':s.state===k);
  $('chips').replaceChildren(...FILTERS.map(([k,n])=>{
   const c=el('button',k===filter?'on':'',`${n} ${found.filter(s=>is(s,k)).length}`);
   c.type='button';c.onclick=()=>{filter=k;draw()};return c;}));

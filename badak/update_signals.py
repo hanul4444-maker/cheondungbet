@@ -169,6 +169,36 @@ def detect(s, d0):
     return {k: v for k, v in got.items() if v is not None}
 
 
+def trend(s, day):
+    """추세: down(하락) → try(저점 높아짐) → up(직전 고점 종가 돌파). 종가가 기준 저점 아래면 하락.
+    직전 고점 = 바닥 이후 확정 고점 중 가장 높은 값 (없으면 바닥 전 마지막 확정 고점)"""
+    state, start, b, tried, upday, line, stop = 'down', 0, 0, None, None, None, None
+    for t in range(s.n):
+        lows, highs = s.pl[s.pl <= t - 2], s.ph[s.ph <= t - 2]
+        if state == 'up':
+            after = lows[lows >= start]
+            if len(after):
+                stop = s.l[after[-1]]
+            if stop is not None and s.c[t] < stop:
+                state, start, b, tried, upday = 'down', t, t, None, None
+            continue
+        if state == 'try' and s.c[t] < s.l[b]:       # 바닥 아래 마감: 시도 취소
+            state, start, b, tried = 'down', t, t, None
+        if state == 'down' and (s.l[t] < s.l[b] or b < start):
+            b = t
+        if state == 'down' and (lows[lows > b] > b).any() and (s.l[lows[lows > b]] >= s.l[b] * 1.005).any():
+            state, tried = 'try', t
+        after, before = highs[highs > b], highs[highs < b]
+        line = s.h[after].max() if len(after) else (s.h[before[-1]] if len(before) else None)
+        if state == 'try' and line is not None and s.c[t] > line:
+            state, upday, stop = 'up', t, (s.l[lows[-1]] if len(lows) else s.l[b])
+    r = lambda v: None if v is None or not np.isfinite(v) else int(round(float(v)))
+    ma = {f'm{n}': r(s.c[-n:].mean()) if s.n >= n else None for n in (20, 60, 120)}
+    return {'s': state, 'line': r(line), 'stop': r(stop) if state == 'up' else (r(s.l[b]) if state == 'try' else None),
+            'bd': day[b], 'bp': r(s.l[b]), 'td': None if tried is None else day[tried],
+            'ud': None if upday is None else day[upday], **ma}
+
+
 def one(x):
     f = adjust(x.Close.values.astype(float), x.Changes.values.astype(float))
     ok = ((x.Volume > 0) & (x.Open > 0) & (x.Low > 0)).values
@@ -183,7 +213,7 @@ def one(x):
         got = detect(s, d0)
         if got:
             watch[day[d0]] = [[k, day[t], None if bad is None else day[bad]] for k, (t, bad) in got.items()]
-    return {'d': day[-LOWS:], 'l': [int(round(a)) for a in l[-LOWS:]], 'w': watch}
+    return {'d': day[-LOWS:], 'l': [int(round(a)) for a in l[-LOWS:]], 'w': watch, 't': trend(s, day)}
 
 
 def main(data, out):
