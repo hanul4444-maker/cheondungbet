@@ -79,7 +79,8 @@ table.tr{width:100%;border-collapse:collapse;font-size:var(--small);margin:8px 0
 <section class="panel" id="form" hidden>
 <form id="addform" autocomplete="off">
 <label for="nm">종목명 또는 6자리 코드</label><div class="ac"><input id="nm" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" autocapitalize="off" spellcheck="false"><div id="sug" role="listbox" hidden></div></div>
-<div class="two"><label>1차 가격<input id="p1" inputmode="numeric" required></label><label>2차 가격 (선택)<input id="p2" inputmode="numeric"></label></div>
+<div class="two" style="flex-direction:column"><label>1차 가격<input id="p1" inputmode="numeric" required></label><label>특정 가격 (선택)<input id="p2" maxlength="100" placeholder="예: 20일선, 50000, 직전 고점 돌파"></label></div>
+<p class="sub">쓸 수 있는 말: 가격 · 20일선(다른 날수도) · 60일선 돌파 · 80000 돌파 · 직전 고점 돌파 · 쌍바닥 · 역헤드앤숄더 · 모닝스타 · 장악형 · 잉태형 · 거래량 2배. 여러 개는 / 로 나눕니다. 그 밖의 말은 메모로만 남습니다.</p>
 <button class="act main" id="save">저장</button></form>
 <p class="msg" id="msg" role="alert"></p>
 </section>
@@ -136,7 +137,7 @@ function trendCard(s){
  add('20일선',t.m20,at(t.m20));add('60일선',t.m60,at(t.m60));
  if(t.stop!=null)add(t.s==='up'?'추세 깨짐 기준':'시도 취소 기준',t.stop,'이 아래 마감 시 해제');
  else add('최근 최저가',t.bp,`${md(t.bd)} 저가`);
- s.levels.forEach((p,i)=>add(s.levels.length>1?`바닥라인 ${i+1}차`:'바닥라인',p,s.has?`현재가와 ${pct(p)}`+(i<s.hits?' · 도달':''):''));
+ s.levels.forEach((p,i)=>add(s.levels.length>1?(i?'특정 가격':'바닥라인'):'바닥라인',p,s.has?`현재가와 ${pct(p)}`+(i<s.hits?' · 도달':''):''));
  box.append(tb);
  const flow=[`${md(t.bd)} 최저`];if(t.td)flow.push(`${md(t.td)} 저점 높아짐`);if(t.ud)flow.push(`${md(t.ud)} 직전 고점 돌파`);
  box.append(el('small','',`흐름: ${flow.join(' → ')}`));
@@ -147,23 +148,80 @@ function trendCard(s){
  }
  return box;
 }
+// 특정 조건: 글자를 읽어 일봉으로 확인한다. 등록일 이후에 생긴 것만 '도달'
+const CNEAR=3; // 조건 가격까지 3% 이내면 '임박'
+const PLAIN=/^[\d,\s]+원?$/;
+const splitCond=t=>String(t||'').split(/[\/·;\n]|,(?!\d{3}(?!\d))/).map(x=>x.trim()).filter(Boolean);
+const PWORD=[[5,/쌍바닥/],[4,/역\s*헤드|역머리어깨/],[3,/모닝\s*스타|샛별/],[1,/장악/],[2,/잉태/]];
+function checkCond(s,text){
+ const out=(st,note)=>({text,st,note}),b=sigs[s.code];
+ const ma=text.match(/(\d{1,3})\s*일\s*(?:이동\s*평균\s*)?선/),pat=PWORD.find(x=>x[1].test(text)),vol=text.match(/거래량\s*(\d+(?:\.\d+)?)\s*배/);
+ const up=text.match(/^([\d,]+)\s*원?\s*(?:이상|돌파|넘|위)/),high=/직전\s*고점|상승\s*전환/.test(text);
+ const N=ma?+ma[1]:0;
+ if(!(ma&&N>=2&&N<=240)&&!pat&&!vol&&!up&&!high)return out('memo','자동 확인 안 함 · 직접 확인');
+ if(!b||!b.c)return out('wait','일봉 자료 대기');
+ const d=b.d,c=b.c.slice(-d.length),last=d.length-1,all=b.c,off=all.length-d.length;
+ const live=s.openDate>d[last]&&s.close>0,closed=live&&String(s.closeDate).slice(11)>='15:30';
+ const since=f=>{for(let i=last;i>=0&&d[i]>=s.added;i--)if(f(i))return i;return -1};
+ const line=(price,above,word)=>{ // 가격선을 넘거나(above) 내려와 닿는지
+  const over=s.close>=price,met=above?over:!over||s.close===price;
+  if(live&&met)return out(closed?'hit':'near',closed?`${md(s.openDate)} ${word}`:`장중 ${word} · 마감 때 확정`);
+  const gap=Math.abs(s.close/price-1)*100;
+  return out(s.has&&gap<=CNEAR?'near':'wait',`마감 ${won(Math.round(price))} ${above?'이상':'이하'}이면 도달`);
+ };
+ if(ma){
+  const rise=/돌파|회복|상향/.test(text),k=off+last;
+  if(k+1<N+1)return out('wait','상장 기간이 짧아 계산 불가');
+  const sum=(i,n)=>{let t=0;for(let j=i-n+1;j<=i;j++)t+=all[j];return t/n};
+  const side=i=>rise?all[off+i]>=sum(off+i,N):all[off+i]<=sum(off+i,N); // 조건 쪽에 있는가
+  const hit=since(i=>off+i>=N&&side(i)&&!side(i-1));
+  if(side(last)&&!(live&&(rise?s.close<sum(k,N-1):s.close>sum(k,N-1)))){
+   return hit>=0&&since(i=>!side(i))<hit?out('hit',`${md(d[hit])} ${N}일선 ${rise?'돌파':'도달'} (${won(Math.round(sum(off+hit,N)))})`)
+    :out('wait',`이미 선 ${rise?'위':'아래'} · ${rise?'내려갔다 다시 넘으면':'올라갔다 다시 내려오면'} 도달`);
+  }
+  return line(sum(k,N-1),rise,`${N}일선 ${rise?'돌파':'도달'}`);
+ }
+ if(high){
+  const t=b.t;
+  if(t.s==='up')return t.ud>=s.added?out('hit',`${md(t.ud)} 직전 고점 돌파`):out('wait',`이미 상승 추세 (${md(t.ud)} 돌파)`);
+  return t.line?line(t.line,true,'직전 고점 돌파'):out('wait','넘어야 할 고점 없음');
+ }
+ if(up){
+  const p=+up[1].replace(/,/g,''),i=since(i=>c[i]>=p);
+  return i>=0?out('hit',`${md(d[i])} ${won(p)} 돌파`):line(p,true,`${won(p)} 돌파`);
+ }
+ if(pat){
+  const e=(b.p||[]).filter(x=>x[0]===pat[0]&&x[1]>=s.added&&!x[2]).pop();
+  return e?out('hit',`${md(e[1])} ${PAT[e[0]]}`):out('wait','아직 나오지 않음');
+ }
+ const v=b.v||[],m=+vol[1],i=since(i=>{if(i<20||!v.length)return false;let t=0;for(let j=i-20;j<i;j++)t+=v[j];return v[i]>=m*t/20});
+ return i>=0?out('hit',`${md(d[i])} 거래량 ${m}배 이상`):out('wait','아직 나오지 않음 (직전 20일 평균 대비)');
+}
+const lvName=i=>i?'특정':'1차';
 let items=[],filter='all';
 // gap: 아직 닿지 않은 다음 가격까지 더 내려야 하는 비율
 function prep(s){
  const lv=[...s.levels].sort((a,b)=>b-a),has=s.close>0;
  const hits=lv.filter(p=>(has&&s.close<=p)||s.reached?.[p]).length,next=lv[hits];
  const gap=has&&next?(1-next/s.close)*100:null;
- const state=hits?'hit':gap!==null&&gap<=NEAR?'near':'wait';
- return {...s,levels:lv,has,hits,next,gap,state,watch:watchOf({...s,levels:lv}),trend:sigs[s.code]?.t,patterns:sigs[s.code]?.p};
+ const conds=splitCond(s.cond).map(t=>checkCond({...s,has},t)),met=conds.some(x=>x.st==='hit');
+ const state=hits||met?'hit':(gap!==null&&gap<=NEAR)||conds.some(x=>x.st==='near')?'near':'wait';
+ return {...s,conds,met,levels:lv,has,hits,next,gap,state,watch:watchOf({...s,levels:lv}),trend:sigs[s.code]?.t,patterns:sigs[s.code]?.p};
 }
 function row(s){
  const d=el('details');d.dataset.code=s.code;const sm=el('summary'),l=el('div'),r=el('div','r');
  l.append(el('b','',s.name),el('small','',s.has?won(s.close):'가격 없음'));
- const label=s.state==='hit'?`${s.hits}차 도달`:s.state==='near'?'임박':'대기';
+ const label=s.state==='hit'?(s.met?'조건 도달':`${lvName(s.hits-1)} 도달`):s.state==='near'?'임박':'대기';
  r.append(el('span','tag '+s.state,label),el('br'),el('small','',s.gap!==null?`${s.next.toLocaleString('ko-KR')}까지 -${s.gap.toFixed(1)}%`:s.has?'모든 가격 도달':''));
- const w=s.watch;
+ const w=s.watch,first=s.conds.find(x=>x.st==='hit')||s.conds.find(x=>x.st!=='memo');
+ if(first)r.append(el('br'),el('small','',`${first.text} · ${first.st==='hit'?'도달':first.st==='near'?'임박':'대기'}`));
  if(s.trend)l.append(el('br'),el('span','ph '+s.trend.s,TREND[s.trend.s]));
  sm.append(l,r);d.append(sm);
+ if(s.conds.length){
+  const box=el('div','lv');box.append(el('b','','특정 조건'));
+  s.conds.forEach(x=>{const line=el('div','row sig');line.append(el('span','',`${{hit:'✅',near:'🟡',wait:'⏳',memo:'📝'}[x.st]} ${x.text}`),el('small','',x.note));box.append(line)});
+  d.append(box);
+ }
  if(s.trend)d.append(trendCard(s));
  if(w){
   const box=el('div','lv'),head=el('div','row');
@@ -174,7 +232,7 @@ function row(s){
  }else if(s.hits){const box=el('div','lv');box.append(el('small','',sigs[s.code]?'신호 감시: 바닥 도달이 일봉에 아직 반영되지 않았습니다.':'신호 감시: 일봉 자료가 없습니다.'));d.append(box)}
  s.levels.forEach((p,i)=>{
   const hit=i<s.hits,box=el('div','lv'),line=el('div','row');
-  line.append(el('b','',`${i+1}차 ${won(p)}`),el('small','',hit?(s.reached?.[p]?s.reached[p]+' 도달':'도달'):s.has?`-${((1-p/s.close)*100).toFixed(1)}%`:''));
+  line.append(el('b','',`${lvName(i)} ${won(p)}`),el('small','',hit?(s.reached?.[p]?s.reached[p]+' 도달':'도달'):s.has?`-${((1-p/s.close)*100).toFixed(1)}%`:''));
   const bar=el('div','bar'),f=el('i',hit?'hit':'');f.style.width=(s.has?Math.min(100,p/s.close*100):0)+'%';bar.append(f);
   box.append(line,bar);d.append(box);
  });
@@ -184,7 +242,7 @@ function row(s){
  return d;
 }
 const order={
- gap:(a,b)=>(b.hits>0)-(a.hits>0)||(a.gap??1e9)-(b.gap??1e9),
+ gap:(a,b)=>(b.state==='hit')-(a.state==='hit')||(a.gap??1e9)-(b.gap??1e9),
  name:(a,b)=>a.name.localeCompare(b.name,'ko'),
  new:(a,b)=>b.added.localeCompare(a.added)
 };
@@ -271,7 +329,7 @@ $('nm').onkeydown=e=>{
 };
 function openForm(s){
  $('form').hidden=false;closeSug();loadNames();$('msg').textContent=s?'가격을 고치고 저장을 눌러 주세요.':'';
- $('nm').value=s?s.name:'';$('p1').value=s?s.levels[0]:'';$('p2').value=s?s.levels[1]??'':'';
+ $('nm').value=s?s.name:'';$('p1').value=s?s.levels[0]:'';$('p2').value=s?[s.levels[1],s.cond].filter(Boolean).join(' / '):'';
  scrollTo(0,0);(s?$('p1'):$('nm')).focus();
 }
 async function remove(s){
@@ -282,14 +340,15 @@ $('addbtn').onclick=()=>{if($('form').hidden)openForm();else $('form').hidden=tr
 $('addform').onsubmit=async e=>{
  e.preventDefault();await loadNames();
  const st=findStock($('nm').value),num=v=>Number(v.replace(/[,\s원]/g,''));
- const levels=[...new Set([$('p1').value,$('p2').value].filter(v=>v.trim()).map(num))].sort((a,b)=>b-a);
+ const parts=splitCond($('p2').value),cond=parts.filter(x=>!PLAIN.test(x)).join(' / ');
+ const levels=[...new Set([$('p1').value,...parts.filter(x=>PLAIN.test(x))].filter(v=>v.trim()).map(num))].sort((a,b)=>b-a);
  if(!st){$('msg').textContent=why('nostock');return}
  if(!levels.length||levels.some(p=>!Number.isInteger(p)||p<=0)){$('msg').textContent=why('price');return}
  $('save').disabled=true;$('msg').textContent='저장 중…';
  try{
-  const r=await call('save',{name:st.name,code:st.code,levels});
+  const r=await call('save',{name:st.name,code:st.code,levels,cond});
   if(r.error==='login'){keep('');gate()}else if(r.error)throw r.error;
-  else{$('msg').textContent=`${st.name} ${r.had?'가격을 바꿨습니다':'추가했습니다'}.`;$('nm').value=$('p1').value=$('p2').value='';load()}
+  else{$('msg').textContent=`${st.name} ${r.had?'가격을 바꿨습니다':'추가했습니다'}.`+(cond&&r.cond===undefined?' 단, 특정 조건은 저장되지 않았습니다. 서버 코드를 먼저 바꿔 주세요.':'');$('nm').value=$('p1').value=$('p2').value='';load()}
  }catch(c){$('msg').textContent=why(c)}
  $('save').disabled=false;
 };
@@ -307,7 +366,7 @@ async function loadSigs(){
 }
 function show(d,again){
  raw=d;
- items=d.stocks.map(s=>prep({name:s.name,code:s.code,levels:s.levels,added:s.added,close:s.price,closeDate:s.at,reached:s.hits}));
+ items=d.stocks.map(s=>prep({name:s.name,code:s.code,levels:s.levels,added:s.added,close:s.price,closeDate:s.at,reached:s.hits,cond:s.cond,openDate:s.openDate}));
  $('sub').textContent=`등록 ${items.length}종목`+(d.at?` · 가격 확인 ${d.at}`:'')+(d.missing?` · 조회 실패 ${d.missing}종목`:'');
  const open=new Set([...document.querySelectorAll('#list details[open]')].map(x=>x.dataset.code));
  draw();document.querySelectorAll('#list details').forEach(x=>x.open=open.has(x.dataset.code));

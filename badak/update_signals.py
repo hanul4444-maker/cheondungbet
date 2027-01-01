@@ -304,7 +304,8 @@ def one(x):
         got = detect(s, d0)
         if got:
             watch[day[d0]] = [[k, day[t], None if bad is None else day[bad]] for k, (t, bad) in got.items()]
-    return {'d': day[-LOWS:], 'l': [int(round(a)) for a in l[-LOWS:]], 'w': watch, 't': trend(s, day), 'p': patterns(s, day)}
+    return {'d': day[-LOWS:], 'l': [int(round(a)) for a in l[-LOWS:]], 'w': watch, 't': trend(s, day), 'p': patterns(s, day),
+            'c': [int(round(a)) for a in c[-300:]], 'v': [int(round(a)) for a in v[-LOWS:]]}
 
 
 def main(data, out):

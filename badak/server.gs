@@ -115,9 +115,11 @@ function save(v){
   return locked(function(){
     var old=JSON.parse(P().getProperty('s_'+c)||'null')||{},hits={};
     levels.forEach(function(p){if(old.hits&&old.hits[p])hits[p]=old.hits[p]});
-    var s={name:name,code:c,levels:levels,added:now('yyyy-MM-dd'),hits:hits,price:old.price,at:old.at,openDate:old.openDate};
+    // 특정 조건(20일선 등)은 글자 그대로 저장하고, 도달 판단은 화면이 일봉으로 한다
+    var cond=String(v.cond===undefined?old.cond||'':v.cond).slice(0,100);
+    var s={name:name,code:c,levels:levels,added:now('yyyy-MM-dd'),hits:hits,price:old.price,at:old.at,openDate:old.openDate,cond:cond};
     P().setProperty('s_'+c,JSON.stringify(apply(s,got[c],s.added,now())));
-    return {had:!!old.code,ok:true};
+    return {had:!!old.code,ok:true,cond:cond};
   });
 }
 
