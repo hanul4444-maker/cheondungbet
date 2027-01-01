@@ -58,7 +58,10 @@ details .lv{margin:0;padding:10px 12px}
 .act{min-height:var(--tap);border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;padding:0 16px}
 .act.main{width:100%;background:var(--bolt);color:var(--on);border:0;font-weight:700}.act:disabled{opacity:.6}
 #addbtn{width:100%;margin-bottom:10px}.msg{font-size:var(--small);min-height:1.4em;margin:8px 0 0}
-.panel a{color:var(--bolt)}.btnrow{display:flex;gap:8px}
+.panel a{color:var(--bolt)}
+.ac{position:relative}#sug{position:absolute;left:0;right:0;top:calc(100% - 6px);z-index:5;background:var(--card);border:1px solid var(--bolt);border-radius:12px;overflow:hidden}
+#sug button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:var(--tap);border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;padding:4px 12px}
+#sug button:last-child{border-bottom:0}#sug button.on,#sug button:hover{background:var(--track)}.btnrow{display:flex;gap:8px}
 </style></head><body><div class="head"><header><img src="icon.png?v=2" alt=""><h1>바닥벳</h1><button id="mode" type="button"></button><button type="button" id="again">새로고침</button></header></div>
 <main>
 <section class="panel" id="gate" hidden>
@@ -72,7 +75,7 @@ details .lv{margin:0;padding:10px 12px}
 <button type="button" class="act main" id="addbtn">＋ 종목 추가</button>
 <section class="panel" id="form" hidden>
 <form id="addform" autocomplete="off">
-<label for="nm">종목명 또는 6자리 코드</label><input id="nm" list="codes" required><datalist id="codes"></datalist>
+<label for="nm">종목명 또는 6자리 코드</label><div class="ac"><input id="nm" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" autocapitalize="off" spellcheck="false"><div id="sug" role="listbox" hidden></div></div>
 <div class="two"><label>1차 가격<input id="p1" inputmode="numeric" required></label><label>2차 가격 (선택)<input id="p2" inputmode="numeric"></label></div>
 <button class="act main" id="save">저장</button></form>
 <p class="msg" id="msg" role="alert"></p>
@@ -168,10 +171,38 @@ function findStock(v){
 }
 async function loadNames(){
  if(names.length)return;
- try{names=(await get(DATA+'codes.json')).items;$('codes').replaceChildren(...names.map(n=>{const o=el('option');o.value=n[0];o.label=n[1];return o}))}catch(e){}
+ try{names=(await get(DATA+'codes.json')).items;if(document.activeElement===$('nm'))suggest()}catch(e){}
 }
+// 자동완성: 입력한 글자에 맞는 종목만 최대 8개. 앞글자가 같은 것을 먼저 보여 준다
+let hint=[],cur=-1;
+const closeSug=()=>{hint=[];cur=-1;$('sug').hidden=true;$('nm').setAttribute('aria-expanded','false')};
+const pick=n=>{$('nm').value=n[0];closeSug();$('p1').focus()};
+function paintSug(){
+ $('sug').replaceChildren(...hint.map((n,i)=>{
+  const b=el('button',i===cur?'on':'');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',i===cur);
+  b.append(el('span','',n[0]),el('small','',n[1]));b.onmousedown=e=>e.preventDefault();b.onclick=()=>pick(n);return b;}));
+ $('sug').hidden=!hint.length;$('nm').setAttribute('aria-expanded',String(!!hint.length));
+}
+function suggest(){
+ const flat=x=>x.replace(/\s/g,'').toUpperCase(),q=flat($('nm').value);
+ cur=-1;hint=[];
+ if(q){
+  const a=[],b=[];
+  for(const n of names){const nm=flat(n[0]);if(nm.startsWith(q)||n[1].startsWith(q))a.push(n);else if(nm.includes(q))b.push(n)}
+  a.sort((x,y)=>(flat(y[0])===q)-(flat(x[0])===q)||x[0].length-y[0].length);
+  hint=a.concat(b).slice(0,8);
+ }
+ paintSug();
+}
+$('nm').oninput=suggest;$('nm').onblur=closeSug;
+$('nm').onkeydown=e=>{
+ if(e.isComposing||!hint.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=(cur+(e.key==='ArrowDown'?1:cur<0?0:-1)+hint.length)%hint.length;paintSug()}
+ else if(e.key==='Enter'){const n=hint[cur]||(hint.length===1?hint[0]:null);if(n){e.preventDefault();pick(n)}}
+ else if(e.key==='Escape')closeSug();
+};
 function openForm(s){
- $('form').hidden=false;loadNames();$('msg').textContent=s?'가격을 고치고 저장을 눌러 주세요.':'';
+ $('form').hidden=false;closeSug();loadNames();$('msg').textContent=s?'가격을 고치고 저장을 눌러 주세요.':'';
  $('nm').value=s?s.name:'';$('p1').value=s?s.levels[0]:'';$('p2').value=s?s.levels[1]??'':'';
  scrollTo(0,0);(s?$('p1'):$('nm')).focus();
 }
