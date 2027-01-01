@@ -255,14 +255,35 @@ def shoulders(s, t):
     return None
 
 
+def double(s, t):
+    """t일 종가가 쌍바닥 중간 고점을 처음 넘으면 두 저점 중 낮은 값, 아니면 None (A33 규칙)"""
+    lows = s.pl[s.pl + 2 <= t]
+    for k in range(len(lows) - 1, 0, -1):
+        a, b = lows[k - 1], lows[k]
+        if not (5 <= b - a <= 40 and abs(s.l[b] - s.l[a]) <= 0.02 * s.l[a]):
+            continue
+        mid = s.ph[(s.ph > a) & (s.ph < b)]
+        if not len(mid):
+            continue
+        H, floor = s.h[mid].max(), min(s.l[a], s.l[b])
+        if H < 1.05 * max(s.l[a], s.l[b]) or (s.l[b + 1:t + 1] < floor).any():
+            continue
+        if s.c[t] > H and s.c[t - 1] <= H and not (s.c[b + 1:t] > H).any():
+            return floor
+    return None
+
+
 def patterns(s, day):
-    """최근 RECENT일의 패턴 [번호, 날짜, 무효일]. 4 = 역헤드앤숄더"""
+    """최근 RECENT일의 패턴 [번호, 날짜, 무효일]. 4 = 역헤드앤숄더, 5 = 쌍바닥"""
     out = []
     for t in range(max(22, s.n - RECENT), s.n):
         got = candle(s, t)
         low = shoulders(s, t)
         if low is not None:
             got.append((4, low))
+        low = double(s, t)
+        if low is not None:
+            got.append((5, low))
         for k, floor in got:
             bad = first(lambda x: s.l[x] < floor, t + 1, s.n)
             out.append([k, day[t], None if bad is None else day[bad]])
