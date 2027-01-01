@@ -171,6 +171,7 @@ def detect(s, d0):
 
 def trend(s, day):
     """추세: down(하락) → try(저점 높아짐) → up(직전 고점 종가 돌파). 종가가 기준 저점 아래면 하락.
+    하락 중에도 직전 고점을 종가로 넘으면 바로 up. 하락인데 종가가 60일선 위면 pull(조정).
     직전 고점 = 바닥 이후 확정 고점 중 가장 높은 값 (없으면 바닥 전 마지막 확정 고점)"""
     state, start, b, tried, upday, line, stop = 'down', 0, 0, None, None, None, None
     for t in range(s.n):
@@ -190,10 +191,13 @@ def trend(s, day):
             state, tried = 'try', t
         after, before = highs[highs > b], highs[highs < b]
         line = s.h[after].max() if len(after) else (s.h[before[-1]] if len(before) else None)
-        if state == 'try' and line is not None and s.c[t] > line:
-            state, upday, stop = 'up', t, (s.l[lows[-1]] if len(lows) else s.l[b])
+        if line is not None and s.c[t] > line:       # 눌림 없이 V자로 넘는 경우 포함
+            state, upday, start = 'up', t, b
+            stop = s.l[lows[-1]] if len(lows) and lows[-1] >= b else s.l[b]
     r = lambda v: None if v is None or not np.isfinite(v) else int(round(float(v)))
     ma = {f'm{n}': r(s.c[-n:].mean()) if s.n >= n else None for n in (20, 60, 120)}
+    if state == 'down' and ma['m60'] and s.c[-1] >= ma['m60']:
+        state = 'pull'
     return {'s': state, 'line': r(line), 'stop': r(stop) if state == 'up' else (r(s.l[b]) if state == 'try' else None),
             'bd': day[b], 'bp': r(s.l[b]), 'td': None if tried is None else day[tried],
             'ud': None if upday is None else day[upday], **ma}

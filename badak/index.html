@@ -51,7 +51,7 @@ summary{display:flex;justify-content:space-between;align-items:center;gap:10px;p
 summary::-webkit-details-marker{display:none}
 summary b{display:block}summary .r{text-align:right;flex:none}
 details .lv{margin:0;padding:10px 12px}
-.ph{display:inline-block;font-size:var(--small);font-weight:700;margin-top:2px}.ph.down{color:var(--down)}.ph.ready{color:var(--amber)}.ph.up{color:var(--up)}.ph.try{color:var(--amber)}
+.ph{display:inline-block;font-size:var(--small);font-weight:700;margin-top:2px}.ph.down{color:var(--down)}.ph.ready{color:var(--amber)}.ph.up{color:var(--up)}.ph.try,.ph.pull{color:var(--amber)}
 table.tr{width:100%;border-collapse:collapse;font-size:var(--small);margin:8px 0}table.tr td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}table.tr td:nth-child(2){text-align:right;font-weight:700;white-space:nowrap}table.tr td:nth-child(3){text-align:right;color:var(--dim)}.ph.end{color:var(--dim)}
 .sig{padding:3px 0}.sig.bad{opacity:.5;text-decoration:line-through}
 .tag.near{background:var(--amber)}.tag.wait{background:var(--track);color:var(--ink)}
@@ -100,7 +100,7 @@ const $=i=>document.getElementById(i);
 const NEAR=10; // 다음 등록가까지 10% 이내면 '임박'
 const FILTERS=[['all','전체'],['hit','도달'],['near','임박'],['wait','대기'],['up','상승']];
 const PAT={1:'상승 장악형',2:'상승 잉태형',3:'모닝스타',4:'역헤드앤숄더',5:'쌍바닥'};
-const TREND={up:'🔺 상승',try:'🟡 시도',down:'🔻 하락'};
+const TREND={up:'🔺 상승',try:'🟡 시도',pull:'🟠 조정',down:'🔻 하락'};
 // 신호: 명세 v3.0 핵심 10개. 확인=반등 확인, 나머지=준비
 const SIG={1:['전저점 회복',1],2:['RSI 다이버전스',0],3:['거래량 고갈 후 급증',1],4:['저점 상승',0],5:['MACD 막대 반전',0],6:['아래꼬리+거래량',0],7:['하락 추세선 돌파',1],8:['직전 고점 돌파',1],9:['쌍바닥 완성',1],10:['돌파 후 첫 눌림목',1]};
 const PHASE={down:'🔻 내려오는 중',ready:'🟡 준비',up:'🔺 반등 확인',end:'감시 종료'};
@@ -130,7 +130,7 @@ const md=d=>d.slice(5).replace('-','/');
 // 추세 카드: 상태와 기준 가격은 일봉 마감 기준, '지금 상태'는 화면의 현재가와 비교
 function trendCard(s){
  const t=s.trend,box=el('div','lv'),head=el('div','row');
- head.append(el('b','ph '+t.s,{up:'🔺 상승 추세',try:'🟡 전환 시도',down:'🔻 하락 추세'}[t.s]),el('small','',`일봉 ${md(asof)} 마감 기준`));box.append(head);
+ head.append(el('b','ph '+t.s,{up:'🔺 상승 추세',try:'🟡 전환 시도',pull:'🟠 조정',down:'🔻 하락 추세'}[t.s]),el('small','',`일봉 ${md(asof)} 마감 기준`));box.append(head);
  const tb=el('table','tr'),add=(name,p,note)=>{if(p==null)return;const r=el('tr');r.append(el('td','',name),el('td','',won(p)),el('td','',note));tb.append(r)};
  const pct=p=>`${s.close>=p?'+':''}${((s.close/p-1)*100).toFixed(1)}%`;
  const at=(p,below)=>!s.has?'':s.close>=p?`✅ 위 (${pct(p)})`:`${below||'⛔ 아래'} (${pct(p)})`;
@@ -141,6 +141,7 @@ function trendCard(s){
  else add('최근 최저가',t.bp,`${md(t.bd)} 저가`);
  s.levels.forEach((p,i)=>add(s.levels.length>1?(i?'특정 가격':'바닥라인'):'바닥라인',p,s.has?`현재가와 ${pct(p)}`+(i<s.hits?' · 도달':''):''));
  box.append(tb);
+ if(t.s==='pull')box.append(el('small','','직전 저점은 깼지만 60일선 위입니다. 60일선 아래로 마감하면 하락으로 바뀝니다.'),el('br'));
  const flow=[`${md(t.bd)} 최저`];if(t.td)flow.push(`${md(t.td)} 저점 높아짐`);if(t.ud)flow.push(`${md(t.ud)} 직전 고점 돌파`);
  box.append(el('small','',`흐름: ${flow.join(' → ')}`));
  if(s.patterns){
