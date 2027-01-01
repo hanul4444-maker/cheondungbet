@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-title" content="바닥벳">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png?v=2">
@@ -242,6 +242,12 @@ async function load(force){
 }
 $('again').onclick=async()=>{$('again').disabled=true;$('sub').textContent='가격 확인 중…';await load(true);$('again').disabled=false};
 load();setInterval(()=>{if(token&&!document.hidden)load()},120000);
+// 예전 화면이 남아 있으면 새 화면을 연다 (천둥벳과 같은 방식). 종목을 적는 중에는 건드리지 않는다
+const newer=async()=>{try{
+ const r=await fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}),at=r.ok?Date.parse(r.headers.get('last-modified')):0;
+ if(at>Date.parse(document.lastModified)+1000&&new URLSearchParams(location.search).get('v')!==String(at)&&($('form').hidden||!$('nm').value))location.replace(location.pathname+'?v='+at);
+}catch(e){}};
+newer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});
 const root=document.documentElement,mb=document.getElementById('mode');
 const paint=()=>{const day=root.dataset.mode==='day';mb.textContent=day?'🌙':'☀️';mb.setAttribute('aria-label',day?'야간모드로 바꾸기':'주간모드로 바꾸기');document.querySelector('meta[name=theme-color]').content=day?'#f3f0fa':'#15121d'};
 mb.onclick=()=>{root.dataset.mode=root.dataset.mode==='day'?'night':'day';try{localStorage.setItem('badak-mode',root.dataset.mode)}catch(e){}paint()};paint();
