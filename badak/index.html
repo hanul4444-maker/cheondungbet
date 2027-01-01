@@ -169,9 +169,12 @@ function findStock(v){
  const n=names.find(x=>flat(x[0])===flat(t))||items.filter(s=>flat(s.name)===flat(t)).map(s=>[s.name,s.code])[0];
  return n?{name:n[0],code:n[1]}:null;
 }
+// 자동완성에서 빼는 것: 우선주(코드 끝자리가 0이 아님), 스팩, ETN, ETF(운용사 상표로 시작하는 이름)
+const ETF=/^(KODEX|TIGER|RISE|ACE|PLUS|SOL|KIWOOM|HANARO|1Q|KoAct|TIME|TIMEFOLIO|WON|마이티|에셋플러스|MIDAS|BNK|FOCUS|HK|파워|UNICORN|DAISHIN343|DAISHIN|대신|DS|더제이|TRUSTON|아이엠에셋|KCGI|타임X|IBK|SKY|유진) /;
+const common=([n,c])=>c.endsWith('0')&&!/스팩|기업인수목적|ETN/.test(n)&&!ETF.test(n);
 async function loadNames(){
  if(names.length)return;
- try{names=(await get(DATA+'codes.json')).items;if(document.activeElement===$('nm'))suggest()}catch(e){}
+ try{names=(await get(DATA+'codes.json')).items.filter(common);if(document.activeElement===$('nm'))suggest()}catch(e){}
 }
 // 자동완성: 입력한 글자에 맞는 종목만 최대 8개. 앞글자가 같은 것을 먼저 보여 준다
 let hint=[],cur=-1;
