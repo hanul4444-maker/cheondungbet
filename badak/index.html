@@ -44,6 +44,7 @@ input[type=search],select{height:var(--tap);border:1px solid var(--line);border-
 .find{display:flex;gap:8px}.find input{flex:1;min-width:0}
 .chips{display:flex;gap:6px;margin-top:8px}
 .chips button{flex:1;min-height:var(--tap);border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:inherit;font-size:var(--small);padding:0 4px}
+#quick{flex-wrap:wrap}#quick button{flex:0 0 auto;min-height:36px;padding:0 12px}
 .chips button.on{background:var(--ink);color:var(--bg);font-weight:700}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
 summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;min-height:56px;cursor:pointer;list-style:none}
@@ -79,7 +80,8 @@ table.tr{width:100%;border-collapse:collapse;font-size:var(--small);margin:8px 0
 <section class="panel" id="form" hidden>
 <form id="addform" autocomplete="off">
 <label for="nm">종목명 또는 6자리 코드</label><div class="ac"><input id="nm" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" autocapitalize="off" spellcheck="false"><div id="sug" role="listbox" hidden></div></div>
-<div class="two" style="flex-direction:column"><label>1차 가격<input id="p1" inputmode="numeric" required></label><label>특정 가격 (선택)<input id="p2" maxlength="100" placeholder="예: 20일선, 50000, 직전 고점 돌파"></label></div>
+<div class="two" style="flex-direction:column"><label>1차 가격<input id="p1" inputmode="numeric" required></label><label>특정 가격 (선택)<input id="p2" lang="ko" inputmode="text" style="ime-mode:active" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="예: 20일선, 50000, 직전 고점 돌파"></label></div>
+<div class="chips" id="quick"></div>
 <p class="sub">쓸 수 있는 말: 가격 · 20일선(다른 날수도) · 60일선 돌파 · 80000 돌파 · 직전 고점 돌파 · 쌍바닥 · 역헤드앤숄더 · 모닝스타 · 장악형 · 잉태형 · 거래량 2배. 여러 개는 / 로 나눕니다. 그 밖의 말은 메모로만 남습니다.</p>
 <button class="act main" id="save">저장</button></form>
 <p class="msg" id="msg" role="alert"></p>
@@ -337,6 +339,12 @@ async function remove(s){
  try{const r=await call('remove',s.code);if(r.error==='login'){keep('');gate();return}if(r.error)throw r.error;show(r)}catch(c){alert(why(c))}
 }
 $('addbtn').onclick=()=>{if($('form').hidden)openForm();else $('form').hidden=true};
+// 한글을 치지 않아도 되도록 자주 쓰는 조건은 눌러서 넣고 뺀다
+$('quick').replaceChildren(...['20일선','60일선','직전 고점 돌파','거래량 2배','쌍바닥','역헤드앤숄더','모닝스타','장악형','잉태형'].map(w=>{
+ const b=el('button','',w);b.type='button';
+ b.onclick=()=>{const p=splitCond($('p2').value);$('p2').value=(p.includes(w)?p.filter(x=>x!==w):[...p,w]).join(' / ')};
+ return b;
+}));
 $('addform').onsubmit=async e=>{
  e.preventDefault();await loadNames();
  const st=findStock($('nm').value),num=v=>Number(v.replace(/[,\s원]/g,''));
