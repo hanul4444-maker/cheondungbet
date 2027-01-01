@@ -161,7 +161,7 @@ function checkCond(s,text){
  if(!(ma&&N>=2&&N<=240)&&!pat&&!vol&&!up&&!high)return out('memo','자동 확인 안 함 · 직접 확인');
  if(!b||!b.c)return out('wait','일봉 자료 대기');
  const d=b.d,c=b.c.slice(-d.length),last=d.length-1,all=b.c,off=all.length-d.length;
- const live=s.openDate>d[last]&&s.close>0,closed=live&&String(s.closeDate).slice(11)>='15:30';
+ const live=s.openDate>d[last]&&s.close>0,closed=live&&(String(s.closeDate).slice(0,10)>s.openDate||String(s.closeDate).slice(11)>='15:30'); // 그날 15:30 이후 또는 다음 날 확인
  const since=f=>{for(let i=last;i>=0&&d[i]>=s.added;i--)if(f(i))return i;return -1};
  const line=(price,above,word)=>{ // 가격선을 넘거나(above) 내려와 닿는지
   const over=s.close>=price,met=above?over:!over||s.close===price;
