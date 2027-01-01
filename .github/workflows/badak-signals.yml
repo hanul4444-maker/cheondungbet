@@ -1,0 +1,44 @@
+name: 바닥벳 신호 계산
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # 3시간마다 새 일봉이 있는지 확인
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["badak/signals.py", "badak/update_signals.py", ".github/workflows/badak-signals.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: badak-signals
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 새 일봉·새 코드인지 확인
+        id: chk
+        run: |
+          key="$(git ls-remote https://github.com/FinanceData/marcap HEAD | cut -c1-40)-$(cat badak/signals.py badak/update_signals.py | sha1sum | cut -c1-8)"
+          old=""
+          if git fetch -q --depth 1 origin badak-bars; then old="$(git show FETCH_HEAD:key.txt || true)"; fi
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          if [ "$key" = "$old" ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then echo "run=no" >> "$GITHUB_OUTPUT"; else echo "run=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: 일봉 받아 계산
+        if: steps.chk.outputs.run == 'yes'
+        run: |
+          pip install -q numpy pandas pyarrow
+          mkdir /tmp/bars
+          y=$(TZ=Asia/Seoul date +%Y)
+          for n in $((y-2)) $((y-1)) $y; do
+            curl -fsSL -o /tmp/bars/marcap-$n.parquet "https://raw.githubusercontent.com/FinanceData/marcap/master/data/marcap-$n.parquet" || rm -f /tmp/bars/marcap-$n.parquet
+          done
+          python3 badak/update_signals.py /tmp/bars /tmp/sig
+      - name: 저장 (badak-bars 가지에 한 건만 남김)
+        if: steps.chk.outputs.run == 'yes'
+        run: |
+          echo "${{ steps.chk.outputs.key }}" > /tmp/sig/key.txt
+          cd /tmp/sig && git init -q && git checkout -q -b badak-bars
+          git config user.name badak-bot && git config user.email badak-bot@users.noreply.github.com
+          git add . && git commit -qm "신호 갱신"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" badak-bars

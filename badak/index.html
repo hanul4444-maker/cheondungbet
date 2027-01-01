@@ -50,6 +50,8 @@ summary{display:flex;justify-content:space-between;align-items:center;gap:10px;p
 summary::-webkit-details-marker{display:none}
 summary b{display:block}summary .r{text-align:right;flex:none}
 details .lv{margin:0;padding:10px 12px}
+.ph{display:inline-block;font-size:var(--small);font-weight:700;margin-top:2px}.ph.down{color:var(--down)}.ph.ready{color:var(--amber)}.ph.up{color:var(--up)}.ph.end{color:var(--dim)}
+.sig{padding:3px 0}.sig.bad{opacity:.5;text-decoration:line-through}
 .tag.near{background:var(--amber)}.tag.wait{background:var(--track);color:var(--ink)}
 .empty{color:var(--dim);text-align:center;padding:30px 0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
@@ -92,7 +94,33 @@ const won=n=>n.toLocaleString('ko-KR')+'원';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const $=i=>document.getElementById(i);
 const NEAR=10; // 다음 등록가까지 10% 이내면 '임박'
-const FILTERS=[['all','전체'],['hit','도달'],['near','임박'],['wait','대기']];
+const FILTERS=[['all','전체'],['hit','도달'],['near','임박'],['wait','대기'],['up','반등']];
+// 신호: 명세 v3.0 핵심 10개. 확인=반등 확인, 나머지=준비
+const SIG={1:['전저점 회복',1],2:['RSI 다이버전스',0],3:['거래량 고갈 후 급증',1],4:['저점 상승',0],5:['MACD 막대 반전',0],6:['아래꼬리+거래량',0],7:['하락 추세선 돌파',1],8:['직전 고점 돌파',1],9:['쌍바닥 완성',1],10:['돌파 후 첫 눌림목',1]};
+const PHASE={down:'🔻 내려오는 중',ready:'🟡 준비',up:'🔺 반등 확인',end:'감시 종료'};
+const BARS='https://raw.githubusercontent.com/hanul4444-maker/cheondungbet/badak-bars/';
+let sigs={},asof='';
+// 감시 시작일: 등록 시점의 일봉부터 바닥 이하가 된 첫날. 20거래일 뒤 바닥 위로 올라갔다 다시 닿으면 새로 시작.
+// 1차·2차 중 가장 늦게 시작한 감시를 쓴다
+function watchOf(s){
+ const b=sigs[s.code];if(!b)return null;
+ let i0=0;b.d.forEach((d,i)=>{if(d<=s.added)i0=i});
+ let best=-1;
+ for(const p of s.levels){
+  let d0=-1,above=false;
+  for(let i=i0;i<b.d.length;i++){
+   if(d0>=0&&i>=d0+20&&b.l[i]>p)above=true;
+   if(b.l[i]<=p&&(d0<0||above)){d0=i;above=false}
+  }
+  best=Math.max(best,d0);
+ }
+ if(best<0)return null;
+ const list=(b.w[b.d[best]]||[]).map(([k,day,bad])=>({name:SIG[k][0],up:!!SIG[k][1],day,bad})).sort((x,y)=>y.day.localeCompare(x.day));
+ const left=20-(b.d.length-best),live=list.filter(x=>!x.bad);
+ const phase=left<0?'end':live.some(x=>x.up)?'up':live.length?'ready':'down';
+ return {start:b.d[best],left:Math.max(0,left),list,phase};
+}
+const md=d=>d.slice(5).replace('-','/');
 let items=[],filter='all';
 // gap: 아직 닿지 않은 다음 가격까지 더 내려야 하는 비율
 function prep(s){
@@ -100,14 +128,23 @@ function prep(s){
  const hits=lv.filter(p=>(has&&s.close<=p)||s.reached?.[p]).length,next=lv[hits];
  const gap=has&&next?(1-next/s.close)*100:null;
  const state=hits?'hit':gap!==null&&gap<=NEAR?'near':'wait';
- return {...s,levels:lv,has,hits,next,gap,state};
+ return {...s,levels:lv,has,hits,next,gap,state,watch:watchOf({...s,levels:lv})};
 }
 function row(s){
  const d=el('details');d.dataset.code=s.code;const sm=el('summary'),l=el('div'),r=el('div','r');
  l.append(el('b','',s.name),el('small','',s.has?won(s.close):'가격 없음'));
  const label=s.state==='hit'?`${s.hits}차 도달`:s.state==='near'?'임박':'대기';
  r.append(el('span','tag '+s.state,label),el('br'),el('small','',s.gap!==null?`${s.next.toLocaleString('ko-KR')}까지 -${s.gap.toFixed(1)}%`:s.has?'모든 가격 도달':''));
+ const w=s.watch;
+ if(w&&w.phase!=='end')l.append(el('br'),el('span','ph '+w.phase,PHASE[w.phase]));
  sm.append(l,r);d.append(sm);
+ if(w){
+  const box=el('div','lv'),head=el('div','row');
+  head.append(el('b','',PHASE[w.phase]),el('small','',`${md(w.start)}부터 감시`+(w.phase==='end'?'':` · ${w.left}일 남음`)));box.append(head);
+  w.list.forEach(x=>{const line=el('div','row sig'+(x.bad?' bad':''));line.append(el('span','',`${x.up?'🔺':'🟡'} ${x.name}`),el('small','',x.bad?`${md(x.day)} · ${md(x.bad)} 무효`:md(x.day)));box.append(line)});
+  if(!w.list.length)box.append(el('small','','아직 나온 신호가 없습니다.'));
+  box.append(el('small','',`일봉 ${md(asof)} 마감 기준 · 상태 표시이며 매수 신호가 아닙니다.`));d.append(box);
+ }else if(s.hits){const box=el('div','lv');box.append(el('small','',sigs[s.code]?'신호 감시: 바닥 도달이 일봉에 아직 반영되지 않았습니다.':'신호 감시: 일봉 자료가 없습니다.'));d.append(box)}
  s.levels.forEach((p,i)=>{
   const hit=i<s.hits,box=el('div','lv'),line=el('div','row');
   line.append(el('b','',`${i+1}차 ${won(p)}`),el('small','',hit?(s.reached?.[p]?s.reached[p]+' 도달':'도달'):s.has?`-${((1-p/s.close)*100).toFixed(1)}%`:''));
@@ -127,16 +164,17 @@ const order={
 function draw(){
  const q=$('q').value.trim().toLowerCase();
  const found=items.filter(s=>(s.name+' '+s.code).toLowerCase().includes(q));
+ const is=(s,k)=>k==='all'||(k==='up'?s.watch?.phase==='up':s.state===k);
  $('chips').replaceChildren(...FILTERS.map(([k,n])=>{
-  const c=el('button',k===filter?'on':'',`${n} ${found.filter(s=>k==='all'||s.state===k).length}`);
+  const c=el('button',k===filter?'on':'',`${n} ${found.filter(s=>is(s,k)).length}`);
   c.type='button';c.onclick=()=>{filter=k;draw()};return c;}));
- const shown=found.filter(s=>filter==='all'||s.state===filter).sort(order[$('sort').value]);
+ const shown=found.filter(s=>is(s,filter)).sort(order[$('sort').value]);
  $('list').replaceChildren(...(shown.length?shown.map(row):[el('p','empty','해당하는 종목이 없습니다.')]));
 }
 $('q').oninput=draw;$('sort').onchange=draw;
 const DATA='https://raw.githubusercontent.com/hanul4444-maker/cheondungbet/badak-data/';
 const API='https://script.google.com/macros/s/AKfycbyHEgwAihYcDEfSG_STIXFdZrBr1lDmC0gb-ftZQaIODOJNpldtBWQfrKtvhcREc0oT/exec';
-const get=u=>fetch(u+'?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
+const get=u=>fetch(u+'?t='+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const call=async(f,v)=>(await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f,v,t:token})})).json();
 let token='';try{token=localStorage.getItem('badak-token')||''}catch(e){}
 const keep=t=>{token=t;try{t?localStorage.setItem('badak-token',t):localStorage.removeItem('badak-token')}catch(e){}};
@@ -228,11 +266,25 @@ $('addform').onsubmit=async e=>{
  }catch(c){$('msg').textContent=why(c)}
  $('save').disabled=false;
 };
-function show(d){
+let raw=null,barsAt=0;
+// 일봉 신호 파일은 등록 종목 것만 받는다. 새 기준일이 생기면 다시 받는다
+async function loadSigs(){
+ if(!raw||!raw.stocks.length)return;
+ try{
+  if(Date.now()-barsAt>6e5){const a=await get(BARS+'asof.json');barsAt=Date.now();if(a.date!==asof){asof=a.date;sigs={}}}
+  const need=raw.stocks.map(s=>s.code).filter(c=>!(c in sigs));
+  if(!need.length)return;
+  await Promise.all(need.map(async c=>{try{sigs[c]=await get(BARS+c+'.json')}catch(e){if(e===404)sigs[c]=null}}));
+  show(raw,true);
+ }catch(e){}
+}
+function show(d,again){
+ raw=d;
  items=d.stocks.map(s=>prep({name:s.name,code:s.code,levels:s.levels,added:s.added,close:s.price,closeDate:s.at,reached:s.hits}));
  $('sub').textContent=`등록 ${items.length}종목`+(d.at?` · 가격 확인 ${d.at}`:'')+(d.missing?` · 조회 실패 ${d.missing}종목`:'');
  const open=new Set([...document.querySelectorAll('#list details[open]')].map(x=>x.dataset.code));
  draw();document.querySelectorAll('#list details').forEach(x=>x.open=open.has(x.dataset.code));
+ if(!again)loadSigs();
 }
 async function load(force){
  if(!token){gate();return}
