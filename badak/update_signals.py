@@ -199,6 +199,76 @@ def trend(s, day):
             'ud': None if upday is None else day[upday], **ma}
 
 
+RECENT = 20     # 패턴을 보여 주는 기간 (거래일)
+NEAR_LOW = 1.03  # 봉 패턴은 바닥권에서만: 패턴 저가가 20일 최저가의 3% 이내
+
+
+def candle(s, t):
+    """t일에 완성된 봉 패턴 [(번호, 패턴 저가)]. 1 상승 장악형, 2 상승 잉태형, 3 샛별형(모닝스타)"""
+    got = []
+    if t < 22:
+        return got
+    o, c, l = s.o, s.c, s.l
+    body = lambda k: abs(c[k] - o[k])
+    avg = lambda k: np.abs(c[k - 20:k] - o[k - 20:k]).mean()
+    a = t - 1
+    if c[a] < o[a] and c[t] > o[t]:
+        if o[t] <= c[a] and c[t] >= o[a] and (o[t] < c[a] or c[t] > o[a]):
+            got.append((1, min(l[a], l[t])))
+        if body(a) >= 1.5 * avg(a) and o[t] >= c[a] and c[t] <= o[a] and body(t) < body(a):
+            got.append((2, min(l[a], l[t])))
+    a, b = t - 2, t - 1
+    if (c[a] < o[a] and body(a) >= 1.5 * avg(a) and body(b) <= 0.3 * body(a)
+            and max(o[b], c[b]) <= c[a] and c[t] > o[t] and c[t] > (o[a] + c[a]) / 2):
+        got.append((3, min(l[a], l[b], l[t])))
+    return [(k, low) for k, low in got if low <= NEAR_LOW * l[t - 19:t + 1].min()]
+
+
+def turns(s, upto):
+    """upto일까지 확정된 변곡점을 저점·고점이 번갈아 나오게 정리. 같은 종류가 이어지면 더 극단값"""
+    pts = sorted([(i, 'L', s.l[i]) for i in s.pl if i + 2 <= upto] + [(i, 'H', s.h[i]) for i in s.ph if i + 2 <= upto])
+    out = []
+    for i, k, v in pts:
+        if out and out[-1][1] == k:
+            if (v <= out[-1][2]) if k == 'L' else (v >= out[-1][2]):
+                out[-1] = (i, k, v)
+        else:
+            out.append((i, k, v))
+    return out
+
+
+def shoulders(s, t):
+    """t일 종가가 역헤드앤숄더 목선을 처음 넘으면 우측 어깨 저가, 아니면 None"""
+    q = turns(s, t)
+    if q and q[-1][1] == 'H':
+        q = q[:-1]
+    if len(q) < 5:
+        return None
+    (a, _, L), (i, _, P), (b, _, H), (j, _, Q), (r, _, R) = q[-5:]
+    if [x[1] for x in q[-5:]] != ['L', 'H', 'L', 'H', 'L'] or t - a > 60:
+        return None
+    if not (H <= 0.97 * min(L, R) and abs(R - L) <= 0.03 * L):
+        return None
+    line = lambda k: Q + (Q - P) * (k - j) / (j - i)
+    if s.c[t] > line(t) and s.c[t - 1] <= line(t - 1) and s.l[r + 1:t + 1].min() >= R:
+        return R
+    return None
+
+
+def patterns(s, day):
+    """최근 RECENT일의 패턴 [번호, 날짜, 무효일]. 4 = 역헤드앤숄더"""
+    out = []
+    for t in range(max(22, s.n - RECENT), s.n):
+        got = candle(s, t)
+        low = shoulders(s, t)
+        if low is not None:
+            got.append((4, low))
+        for k, floor in got:
+            bad = first(lambda x: s.l[x] < floor, t + 1, s.n)
+            out.append([k, day[t], None if bad is None else day[bad]])
+    return out
+
+
 def one(x):
     f = adjust(x.Close.values.astype(float), x.Changes.values.astype(float))
     ok = ((x.Volume > 0) & (x.Open > 0) & (x.Low > 0)).values
@@ -213,7 +283,7 @@ def one(x):
         got = detect(s, d0)
         if got:
             watch[day[d0]] = [[k, day[t], None if bad is None else day[bad]] for k, (t, bad) in got.items()]
-    return {'d': day[-LOWS:], 'l': [int(round(a)) for a in l[-LOWS:]], 'w': watch, 't': trend(s, day)}
+    return {'d': day[-LOWS:], 'l': [int(round(a)) for a in l[-LOWS:]], 'w': watch, 't': trend(s, day), 'p': patterns(s, day)}
 
 
 def main(data, out):

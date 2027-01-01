@@ -96,6 +96,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 const $=i=>document.getElementById(i);
 const NEAR=10; // 다음 등록가까지 10% 이내면 '임박'
 const FILTERS=[['all','전체'],['hit','도달'],['near','임박'],['wait','대기'],['up','상승']];
+const PAT={1:'상승 장악형',2:'상승 잉태형',3:'모닝스타',4:'역헤드앤숄더'};
 const TREND={up:'🔺 상승',try:'🟡 시도',down:'🔻 하락'};
 // 신호: 명세 v3.0 핵심 10개. 확인=반등 확인, 나머지=준비
 const SIG={1:['전저점 회복',1],2:['RSI 다이버전스',0],3:['거래량 고갈 후 급증',1],4:['저점 상승',0],5:['MACD 막대 반전',0],6:['아래꼬리+거래량',0],7:['하락 추세선 돌파',1],8:['직전 고점 돌파',1],9:['쌍바닥 완성',1],10:['돌파 후 첫 눌림목',1]};
@@ -139,6 +140,11 @@ function trendCard(s){
  box.append(tb);
  const flow=[`${md(t.bd)} 최저`];if(t.td)flow.push(`${md(t.td)} 저점 높아짐`);if(t.ud)flow.push(`${md(t.ud)} 직전 고점 돌파`);
  box.append(el('small','',`흐름: ${flow.join(' → ')}`));
+ if(s.patterns){
+  const head=el('div','row');head.append(el('b','','패턴'),el('small','','최근 20거래일'));box.append(el('br'),head);
+  [...s.patterns].reverse().forEach(([k,day,bad])=>{const line=el('div','row sig'+(bad?' bad':''));line.append(el('span','',PAT[k]),el('small','',bad?`${md(day)} · ${md(bad)} 무효`:md(day)));box.append(line)});
+  if(!s.patterns.length)box.append(el('small','','나온 패턴이 없습니다.'));
+ }
  return box;
 }
 let items=[],filter='all';
@@ -148,7 +154,7 @@ function prep(s){
  const hits=lv.filter(p=>(has&&s.close<=p)||s.reached?.[p]).length,next=lv[hits];
  const gap=has&&next?(1-next/s.close)*100:null;
  const state=hits?'hit':gap!==null&&gap<=NEAR?'near':'wait';
- return {...s,levels:lv,has,hits,next,gap,state,watch:watchOf({...s,levels:lv}),trend:sigs[s.code]?.t};
+ return {...s,levels:lv,has,hits,next,gap,state,watch:watchOf({...s,levels:lv}),trend:sigs[s.code]?.t,patterns:sigs[s.code]?.p};
 }
 function row(s){
  const d=el('details');d.dataset.code=s.code;const sm=el('summary'),l=el('div'),r=el('div','r');
