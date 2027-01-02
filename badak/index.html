@@ -248,7 +248,7 @@ function row(s){
  l.append(el('b','',s.name),el('small','',s.has?won(s.close):'가격 없음'));
  const tags=el('div','tags');tags.append(...badges(s));
  r.append(tags,el('small','',s.gap!==null?`${s.next.toLocaleString('ko-KR')}까지 -${s.gap.toFixed(1)}%`:s.has?'모든 가격 도달':''));
- const w=s.watch,first=s.conds.find(x=>x.st==='hit')||s.conds.find(x=>x.st!=='memo');
+ const w=s.watch,first=s.conds.find(x=>x.st==='hit')||closest(s)||s.conds.find(x=>x.st!=='memo');
  if(first)r.append(el('br'),el('small','',`${first.text}${first.price&&first.st!=='hit'&&s.has?` ${pctTo(first.price,s.close)}`:''} · ${first.st==='hit'?'도달':first.st==='near'?'임박':'대기'}`));
  if(s.trend)l.append(el('br'),el('span','ph '+s.trend.s,TREND[s.trend.s]));
  sm.append(l,r);d.append(sm);
@@ -285,8 +285,12 @@ function only(d,sm){
 }
 // 바닥이든 특정이든 도달한 종목, 그다음 임박한 종목을 위에 둔다
 const rank=s=>s.state==='hit'?0:s.state==='near'?1:2;
+// 가장 가까운 거리(%): 다음 바닥·특정 가격과 특정 조건 가격 중 작은 것. 이미 넘어간 선(다시 와야 하는 것)은 뺀다
+const reach=(s,x)=>x.price&&x.st!=='hit'&&s.has&&!x.note.startsWith('이미')?Math.abs(x.price/s.close-1)*100:null;
+const closest=s=>s.conds.filter(x=>reach(s,x)!==null).sort((a,b)=>reach(s,a)-reach(s,b))[0];
+const dist=s=>{const c=closest(s);return Math.min(s.gap??1e9,c?reach(s,c):1e9)};
 const order={
- gap:(a,b)=>rank(a)-rank(b)||(a.gap??1e9)-(b.gap??1e9),
+ gap:(a,b)=>rank(a)-rank(b)||dist(a)-dist(b),
  name:(a,b)=>a.name.localeCompare(b.name,'ko'),
  new:(a,b)=>b.added.localeCompare(a.added)
 };
