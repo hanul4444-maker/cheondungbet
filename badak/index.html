@@ -104,7 +104,7 @@ const won=n=>n.toLocaleString('ko-KR')+'원';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const $=i=>document.getElementById(i);
 const NEAR=10; // 다음 등록가까지 10% 이내면 '임박'
-const FILTERS=[['all','전체'],['hit','도달'],['near','임박'],['sp','◆특정'],['wait','대기'],['up','상승']];
+const FILTERS=[['all','전체'],['hit','도달'],['near','임박'],['sp','특정'],['wait','대기'],['up','상승']];
 const PAT={1:'상승 장악형',2:'상승 잉태형',3:'모닝스타',4:'역헤드앤숄더',5:'쌍바닥'};
 const TREND={up:'🔺 상승',try:'🟡 시도',pull:'🟠 조정',down:'🔻 하락'};
 // 신호: 명세 v3.0 핵심 10개. 확인=반등 확인, 나머지=준비
@@ -163,7 +163,7 @@ const PLAIN=/^[\d,\s]+원?$/;
 const splitCond=t=>String(t||'').split(/[\/·;\n]|,(?!\d{3}(?!\d))/).map(x=>x.trim()).filter(Boolean);
 const PWORD=[[5,/쌍바닥/],[4,/역\s*헤드|역머리어깨/],[3,/모닝\s*스타|샛별/],[1,/장악/],[2,/잉태/]];
 function checkCond(s,text){
- const out=(st,note)=>({text,st,note}),b=sigs[s.code];
+ const out=(st,note,price)=>({text,st,note,price}),b=sigs[s.code]; // price: 조건이 이뤄지는 가격
  const ma=text.match(/(\d{1,3})\s*일\s*(?:이동\s*평균\s*)?선/),pat=PWORD.find(x=>x[1].test(text)),vol=text.match(/거래량\s*(\d+(?:\.\d+)?)\s*배/);
  const up=text.match(/^([\d,]+)\s*원?\s*(?:이상|돌파|넘|위)/),high=/직전\s*고점|상승\s*전환/.test(text);
  const N=ma?+ma[1]:0;
@@ -174,9 +174,9 @@ function checkCond(s,text){
  const since=f=>{for(let i=last;i>=0&&d[i]>=s.added;i--)if(f(i))return i;return -1};
  const line=(price,above,word)=>{ // 가격선을 넘거나(above) 내려와 닿는지
   const over=s.close>=price,met=above?over:!over||s.close===price;
-  if(live&&met)return out(closed?'hit':'near',closed?`${md(s.openDate)} ${word}`:`장중 ${word} · 마감 때 확정`);
+  if(live&&met)return out(closed?'hit':'near',closed?`${md(s.openDate)} ${word}`:`장중 ${word} · 마감 때 확정`,price);
   const gap=Math.abs(s.close/price-1)*100;
-  return out(s.has&&gap<=CNEAR?'near':'wait',`마감 ${won(Math.round(price))} ${above?'이상':'이하'}이면 도달`);
+  return out(s.has&&gap<=CNEAR?'near':'wait',`마감 ${won(Math.round(price))} ${above?'이상':'이하'}이면 도달`,price);
  };
  if(ma){
   const rise=/돌파|회복|상향/.test(text),k=off+last;
@@ -186,13 +186,13 @@ function checkCond(s,text){
   const hit=since(i=>off+i>=N&&side(i)&&!side(i-1));
   if(side(last)&&!(live&&(rise?s.close<sum(k,N-1):s.close>sum(k,N-1)))){
    return hit>=0&&since(i=>!side(i))<hit?out('hit',`${md(d[hit])} ${N}일선 ${rise?'돌파':'도달'} (${won(Math.round(sum(off+hit,N)))})`)
-    :out('wait',`이미 선 ${rise?'위':'아래'} · ${rise?'내려갔다 다시 넘으면':'올라갔다 다시 내려오면'} 도달`);
+    :out('wait',`이미 선 ${rise?'위':'아래'} · ${rise?'내려갔다 다시 넘으면':'올라갔다 다시 내려오면'} 도달`,sum(k,N-1));
   }
   return line(sum(k,N-1),rise,`${N}일선 ${rise?'돌파':'도달'}`);
  }
  if(high){
   const t=b.t;
-  if(t.s==='up')return t.ud>=s.added?out('hit',`${md(t.ud)} 직전 고점 돌파`):out('wait',`이미 상승 추세 (${md(t.ud)} 돌파)`);
+  if(t.s==='up')return t.ud>=s.added?out('hit',`${md(t.ud)} 직전 고점 돌파`):out('wait',`이미 상승 추세 (${md(t.ud)}에 ${won(t.line)} 돌파)`);
   return t.line?line(t.line,true,'직전 고점 돌파'):out('wait','넘어야 할 고점 없음');
  }
  if(up){
@@ -206,6 +206,8 @@ function checkCond(s,text){
  const v=b.v||[],m=+vol[1],i=since(i=>{if(i<20||!v.length)return false;let t=0;for(let j=i-20;j<i;j++)t+=v[j];return v[i]>=m*t/20});
  return i>=0?out('hit',`${md(d[i])} 거래량 ${m}배 이상`):out('wait','아직 나오지 않음 (직전 20일 평균 대비)');
 }
+// 현재가에서 그 가격까지의 거리. 내려가야 하면 -, 올라가야 하면 +
+const pctTo=(p,close)=>`${p>=close?'+':''}${((p/close-1)*100).toFixed(1)}%`;
 const lvName=i=>i?'특정':'바닥';
 // 목록 배지: 바닥 가격은 빨강·노랑, 특정 가격·조건은 보라 ◆
 function marks(s){
@@ -235,7 +237,7 @@ function row(s){
  const tags=el('div','tags');tags.append(...badges(s));
  r.append(tags,el('small','',s.gap!==null?`${s.next.toLocaleString('ko-KR')}까지 -${s.gap.toFixed(1)}%`:s.has?'모든 가격 도달':''));
  const w=s.watch,first=s.conds.find(x=>x.st==='hit')||s.conds.find(x=>x.st!=='memo');
- if(first)r.append(el('br'),el('small','',`${first.text} · ${first.st==='hit'?'도달':first.st==='near'?'임박':'대기'}`));
+ if(first)r.append(el('br'),el('small','',`${first.text}${first.price&&first.st!=='hit'&&s.has?` ${pctTo(first.price,s.close)}`:''} · ${first.st==='hit'?'도달':first.st==='near'?'임박':'대기'}`));
  if(s.trend)l.append(el('br'),el('span','ph '+s.trend.s,TREND[s.trend.s]));
  sm.append(l,r);d.append(sm);
  sm.onclick=()=>{if(!d.open)only(d,sm)};
