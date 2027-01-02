@@ -86,9 +86,9 @@ table.tr{width:100%;border-collapse:collapse;font-size:var(--small);margin:8px 0
 <section class="panel" id="form" hidden>
 <form id="addform" autocomplete="off">
 <label for="nm">종목명 또는 6자리 코드</label><div class="ac"><input id="nm" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" autocapitalize="off" spellcheck="false"><div id="sug" role="listbox" hidden></div></div>
-<div class="two" style="flex-direction:column"><label>1차 가격<input id="p1" inputmode="numeric" required></label><label>특정 가격 (선택)<input id="p2" lang="ko" inputmode="text" style="ime-mode:active" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="예: 20일선, 50000, 직전 고점 돌파"></label></div>
+<div class="two" style="flex-direction:column"><label>1차 가격<input id="p1" inputmode="numeric" required></label><label>특정 가격 (선택)<input id="p2" lang="ko" inputmode="text" style="ime-mode:active" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="예: 20일선, 50000, 20일 신고가"></label></div>
 <div class="chips" id="quick"></div>
-<p class="sub">쓸 수 있는 말: 가격 · 20일선(다른 날수도) · 60일선 돌파 · 80000 돌파 · 직전 고점 돌파 · 쌍바닥 · 역헤드앤숄더 · 모닝스타 · 장악형 · 잉태형 · 거래량 2배. 여러 개는 / 로 나눕니다. 그 밖의 말은 메모로만 남습니다.</p>
+<p class="sub">쓸 수 있는 말: 가격 · 20일선(다른 날수도) · 60일선 돌파 · 80000 돌파 · 20일 신고가(다른 날수도) · 쌍바닥 · 역헤드앤숄더 · 모닝스타 · 장악형 · 잉태형 · 거래량 2배. 여러 개는 / 로 나눕니다. 그 밖의 말은 메모로만 남습니다.</p>
 <button class="act main" id="save">저장</button></form>
 <p class="msg" id="msg" role="alert"></p>
 </section>
@@ -160,14 +160,16 @@ function trendCard(s){
 // 특정 조건: 글자를 읽어 일봉으로 확인한다. 등록일 이후에 생긴 것만 '도달'
 const CNEAR=3; // 조건 가격까지 3% 이내면 '임박'
 const PLAIN=/^[\d,\s]+원?$/;
-const splitCond=t=>String(t||'').split(/[\/·;\n]|,(?!\d{3}(?!\d))/).map(x=>x.trim()).filter(Boolean);
+// 예전에 적어 둔 '직전 고점 돌파'는 20일 신고가로 본다
+const splitCond=t=>String(t||'').replace(/직전\s*고점(\s*돌파)?/g,'20일 신고가').split(/[\/·;\n]|,(?!\d{3}(?!\d))/).map(x=>x.trim()).filter(Boolean);
 const PWORD=[[5,/쌍바닥/],[4,/역\s*헤드|역머리어깨/],[3,/모닝\s*스타|샛별/],[1,/장악/],[2,/잉태/]];
 function checkCond(s,text){
  const out=(st,note,price)=>({text,st,note,price}),b=sigs[s.code]; // price: 조건이 이뤄지는 가격
  const ma=text.match(/(\d{1,3})\s*일\s*(?:이동\s*평균\s*)?선/),pat=PWORD.find(x=>x[1].test(text)),vol=text.match(/거래량\s*(\d+(?:\.\d+)?)\s*배/);
- const up=text.match(/^([\d,]+)\s*원?\s*(?:이상|돌파|넘|위)/),high=/직전\s*고점|상승\s*전환/.test(text);
+ const up=text.match(/^([\d,]+)\s*원?\s*(?:이상|돌파|넘|위)/),high=/상승\s*전환/.test(text),top=text.match(/(\d{1,3})\s*일\s*신\s*고가/)||(/신\s*고가/.test(text)?[0,'20']:null);
  const N=ma?+ma[1]:0;
- if(!(ma&&N>=2&&N<=240)&&!pat&&!vol&&!up&&!high)return out('memo','자동 확인 안 함 · 직접 확인');
+ const H=top?+top[1]:0;
+ if(!(ma&&N>=2&&N<=240)&&!(H>=2&&H<=240)&&!pat&&!vol&&!up&&!high)return out('memo','자동 확인 안 함 · 직접 확인');
  if(!b||!b.c)return out('wait','일봉 자료 대기');
  const d=b.d,c=b.c.slice(-d.length),last=d.length-1,all=b.c,off=all.length-d.length;
  const live=s.openDate>d[last]&&s.close>0,closed=live&&(String(s.closeDate).slice(0,10)>s.openDate||String(s.closeDate).slice(11)>='15:30'); // 그날 15:30 이후 또는 다음 날 확인
@@ -178,6 +180,16 @@ function checkCond(s,text){
   const gap=Math.abs(s.close/price-1)*100;
   return out(s.has&&gap<=CNEAR?'near':'wait',`마감 ${won(Math.round(price))} ${above?'이상':'이하'}이면 도달`,price);
  };
+ if(H){ // N일 신고가: 종가가 직전 N거래일의 가장 높은 가격을 넘으면 도달
+  const hi=b.h;
+  if(!hi)return out('wait','일봉 자료 대기');
+  if(hi.length<H+1)return out('wait','상장 기간이 짧아 계산 불가');
+  const peak=i=>Math.max(...hi.slice(i-H,i)),next=peak(last+1),word=`${H}일 신고가`;
+  if(live&&s.close>next)return out(closed?'hit':'near',closed?`${md(s.openDate)} ${word}`:`장중 ${word} · 마감 때 확정`,next);
+  const i=since(i=>i>=H&&c[i]>peak(i));
+  if(i>=0)return out('hit',`${md(d[i])} ${word} (${won(peak(i))} 넘음)`);
+  return out(s.has&&(next/s.close-1)*100<=CNEAR&&s.close<=next?'near':'wait',`마감 ${won(next)} 넘으면 도달`,next);
+ }
  if(ma){
   const rise=/돌파|회복|상향/.test(text),k=off+last;
   if(k+1<N+1)return out('wait','상장 기간이 짧아 계산 불가');
@@ -379,7 +391,7 @@ $('addbtn').onclick=()=>{
  else closeForm();
 };
 // 한글을 치지 않아도 되도록 자주 쓰는 조건은 눌러서 넣고 뺀다
-$('quick').replaceChildren(...['20일선','60일선','직전 고점 돌파','거래량 2배','쌍바닥','역헤드앤숄더','모닝스타','장악형','잉태형'].map(w=>{
+$('quick').replaceChildren(...['20일선','60일선','20일 신고가','60일 신고가','거래량 2배','쌍바닥','역헤드앤숄더','모닝스타','장악형','잉태형'].map(w=>{
  const b=el('button','',w);b.type='button';
  b.onclick=()=>{const p=splitCond($('p2').value);$('p2').value=(p.includes(w)?p.filter(x=>x!==w):[...p,w]).join(' / ')};
  return b;
