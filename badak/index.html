@@ -55,12 +55,16 @@ details .lv{margin:0;padding:10px 12px}
 table.tr{width:100%;border-collapse:collapse;font-size:var(--small);margin:8px 0}table.tr td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}table.tr td:nth-child(2){text-align:right;font-weight:700;white-space:nowrap}table.tr td:nth-child(3){text-align:right;color:var(--dim)}.ph.end{color:var(--dim)}
 .sig{padding:3px 0}.sig.bad{opacity:.5;text-decoration:line-through}
 .tag.near{background:var(--amber)}.tag.wait{background:var(--track);color:var(--ink)}
+.tags{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.tag.sp.hit{background:var(--bolt);color:var(--on)}.tag.sp.near{background:none;color:var(--bolt);box-shadow:inset 0 0 0 1.5px var(--bolt)}
+.spt{color:var(--bolt)}.bar i.sp,.bar i.sp.hit{background:var(--bolt)}
 .empty{color:var(--dim);text-align:center;padding:30px 0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
 .panel input{width:100%;height:var(--tap);border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;padding:0 12px;margin:4px 0 10px}
 .panel label{font-size:var(--small);color:var(--dim)}.two{display:flex;gap:8px}.two label{flex:1;min-width:0}
 .act{min-height:var(--tap);border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;padding:0 16px}
 .act.main{width:100%;background:var(--bolt);color:var(--on);border:0;font-weight:700}.act:disabled{opacity:.6}
+#done:empty{display:none}#done{margin:0 0 10px}
 #addbtn{width:100%;margin-bottom:10px}.msg{font-size:var(--small);min-height:1.4em;margin:8px 0 0}
 .panel a{color:var(--bolt)}
 .ac{position:relative}#sug{position:absolute;left:0;right:0;top:calc(100% - 6px);z-index:5;background:var(--card);border:1px solid var(--bolt);border-radius:12px;overflow:hidden}
@@ -77,6 +81,7 @@ table.tr{width:100%;border-collapse:collapse;font-size:var(--small);margin:8px 0
 <div id="app" hidden>
 <p class="sub" id="sub">불러오는 중…</p>
 <button type="button" class="act main" id="addbtn">＋ 종목 추가</button>
+<p class="msg" id="done" role="status"></p>
 <section class="panel" id="form" hidden>
 <form id="addform" autocomplete="off">
 <label for="nm">종목명 또는 6자리 코드</label><div class="ac"><input id="nm" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" autocapitalize="off" spellcheck="false"><div id="sug" role="listbox" hidden></div></div>
@@ -200,7 +205,16 @@ function checkCond(s,text){
  const v=b.v||[],m=+vol[1],i=since(i=>{if(i<20||!v.length)return false;let t=0;for(let j=i-20;j<i;j++)t+=v[j];return v[i]>=m*t/20});
  return i>=0?out('hit',`${md(d[i])} 거래량 ${m}배 이상`):out('wait','아직 나오지 않음 (직전 20일 평균 대비)');
 }
-const lvName=i=>i?'특정':'1차';
+const lvName=i=>i?'특정':'바닥';
+// 목록 배지: 바닥 가격은 빨강·노랑, 특정 가격·조건은 보라 ◆
+function badges(s){
+ const lv=i=>i<s.hits?'hit':s.has&&i<s.levels.length&&(1-s.levels[i]/s.close)*100<=NEAR?'near':'wait';
+ const sp=[...s.levels.slice(1).map((p,i)=>lv(i+1)),...s.conds.map(x=>x.st)];
+ const out=[],word={hit:'도달',near:'임박'},floor=lv(0),mine=sp.includes('hit')?'hit':sp.includes('near')?'near':'wait';
+ if(word[floor])out.push(el('span','tag '+floor,'바닥 '+word[floor]));
+ if(word[mine])out.push(el('span','tag sp '+mine,'◆ 특정 '+word[mine]));
+ return out.length?out:[el('span','tag wait','대기')];
+}
 let items=[],filter='all';
 // gap: 아직 닿지 않은 다음 가격까지 더 내려야 하는 비율
 function prep(s){
@@ -214,14 +228,15 @@ function prep(s){
 function row(s){
  const d=el('details');d.dataset.code=s.code;const sm=el('summary'),l=el('div'),r=el('div','r');
  l.append(el('b','',s.name),el('small','',s.has?won(s.close):'가격 없음'));
- const label=s.state==='hit'?(s.met?'조건 도달':`${lvName(s.hits-1)} 도달`):s.state==='near'?'임박':'대기';
- r.append(el('span','tag '+s.state,label),el('br'),el('small','',s.gap!==null?`${s.next.toLocaleString('ko-KR')}까지 -${s.gap.toFixed(1)}%`:s.has?'모든 가격 도달':''));
+ const tags=el('div','tags');tags.append(...badges(s));
+ r.append(tags,el('small','',s.gap!==null?`${s.next.toLocaleString('ko-KR')}까지 -${s.gap.toFixed(1)}%`:s.has?'모든 가격 도달':''));
  const w=s.watch,first=s.conds.find(x=>x.st==='hit')||s.conds.find(x=>x.st!=='memo');
  if(first)r.append(el('br'),el('small','',`${first.text} · ${first.st==='hit'?'도달':first.st==='near'?'임박':'대기'}`));
  if(s.trend)l.append(el('br'),el('span','ph '+s.trend.s,TREND[s.trend.s]));
  sm.append(l,r);d.append(sm);
+ sm.onclick=()=>{if(!d.open)only(d,sm)};
  if(s.conds.length){
-  const box=el('div','lv');box.append(el('b','','특정 조건'));
+  const box=el('div','lv');box.append(el('b','spt','◆ 특정 조건'));
   s.conds.forEach(x=>{const line=el('div','row sig');line.append(el('span','',`${{hit:'✅',near:'🟡',wait:'⏳',memo:'📝'}[x.st]} ${x.text}`),el('small','',x.note));box.append(line)});
   d.append(box);
  }
@@ -235,14 +250,20 @@ function row(s){
  }else if(s.hits){const box=el('div','lv');box.append(el('small','',sigs[s.code]?'신호 감시: 바닥 도달이 일봉에 아직 반영되지 않았습니다.':'신호 감시: 일봉 자료가 없습니다.'));d.append(box)}
  s.levels.forEach((p,i)=>{
   const hit=i<s.hits,box=el('div','lv'),line=el('div','row');
-  line.append(el('b','',`${lvName(i)} ${won(p)}`),el('small','',hit?(s.reached?.[p]?s.reached[p]+' 도달':'도달'):s.has?`-${((1-p/s.close)*100).toFixed(1)}%`:''));
-  const bar=el('div','bar'),f=el('i',hit?'hit':'');f.style.width=(s.has?Math.min(100,p/s.close*100):0)+'%';bar.append(f);
+  line.append(el('b',i?'spt':'',`${i?'◆ ':''}${lvName(i)} ${won(p)}`),el('small','',hit?(s.reached?.[p]?s.reached[p]+' 도달':'도달'):s.has?`-${((1-p/s.close)*100).toFixed(1)}%`:''));
+  const bar=el('div','bar'),f=el('i',(hit?'hit':'')+(i?' sp':''));f.style.width=(s.has?Math.min(100,p/s.close*100):0)+'%';bar.append(f);
   box.append(line,bar);d.append(box);
  });
  const foot=el('div','lv');
  const btns=el('div','btnrow'),ed=el('button','act','가격 수정'),rm=el('button','act','삭제');
  ed.type=rm.type='button';ed.onclick=()=>openForm(s);rm.onclick=()=>remove(s);btns.append(ed,rm);foot.append(btns);foot.append(el('small','',`${s.code} · 등록 ${s.added}`+(s.has?(s.reached?` · ${s.closeDate} 확인`:` · ${s.closeDate} 종가`):'')));d.append(foot);
  return d;
+}
+// 하나를 펼치면 다른 종목과 종목 추가 칸은 접는다. 누른 줄은 화면에서 제자리에 둔다
+function only(d,sm){
+ const y=sm.getBoundingClientRect().top;
+ closeForm();document.querySelectorAll('#list details[open]').forEach(x=>{if(x!==d)x.open=false});
+ scrollBy(0,sm.getBoundingClientRect().top-y);
 }
 const order={
  gap:(a,b)=>(b.state==='hit')-(a.state==='hit')||(a.gap??1e9)-(b.gap??1e9),
@@ -255,7 +276,7 @@ function draw(){
  const is=(s,k)=>k==='all'||(k==='up'?s.trend?.s==='up':s.state===k);
  $('chips').replaceChildren(...FILTERS.map(([k,n])=>{
   const c=el('button',k===filter?'on':'',`${n} ${found.filter(s=>is(s,k)).length}`);
-  c.type='button';c.onclick=()=>{filter=k;draw()};return c;}));
+  c.type='button';c.onclick=()=>{filter=k;closeForm();draw()};return c;}));
  const shown=found.filter(s=>is(s,filter)).sort(order[$('sort').value]);
  $('list').replaceChildren(...(shown.length?shown.map(row):[el('p','empty','해당하는 종목이 없습니다.')]));
 }
@@ -330,8 +351,11 @@ $('nm').onkeydown=e=>{
  else if(e.key==='Enter'){const n=hint[cur]||(hint.length===1?hint[0]:null);if(n){e.preventDefault();pick(n)}}
  else if(e.key==='Escape')closeSug();
 };
+const formOpen=on=>{$('form').hidden=!on;$('addbtn').textContent=on?'✕ 닫기':'＋ 종목 추가'};
+const closeForm=()=>{formOpen(false);closeSug()};
 function openForm(s){
- $('form').hidden=false;closeSug();loadNames();$('msg').textContent=s?'가격을 고치고 저장을 눌러 주세요.':'';
+ document.querySelectorAll('#list details[open]').forEach(x=>x.open=false);
+ formOpen(true);editing=!!s;$('done').textContent='';closeSug();loadNames();$('msg').textContent=s?'가격을 고치고 저장을 눌러 주세요.':'';
  $('nm').value=s?s.name:'';$('p1').value=s?s.levels[0]:'';$('p2').value=s?[s.levels[1],s.cond].filter(Boolean).join(' / '):'';
  scrollTo(0,0);(s?$('p1'):$('nm')).focus();
 }
@@ -339,7 +363,13 @@ async function remove(s){
  if(!confirm(s.name+'을(를) 바닥벳에서 삭제할까요?'))return;
  try{const r=await call('remove',s.code);if(r.error==='login'){keep('');gate();return}if(r.error)throw r.error;show(r)}catch(c){alert(why(c))}
 }
-$('addbtn').onclick=()=>{if($('form').hidden)openForm();else $('form').hidden=true};
+// 닫혀 있거나, 가격 수정 중이거나, 화면 밖에 열려 있으면 한 번에 새 입력칸을 보여 준다
+let editing=false;
+$('addbtn').onclick=()=>{
+ if($('form').hidden||editing)openForm();
+ else if($('form').getBoundingClientRect().bottom<80)scrollTo(0,0);
+ else closeForm();
+};
 // 한글을 치지 않아도 되도록 자주 쓰는 조건은 눌러서 넣고 뺀다
 $('quick').replaceChildren(...['20일선','60일선','직전 고점 돌파','거래량 2배','쌍바닥','역헤드앤숄더','모닝스타','장악형','잉태형'].map(w=>{
  const b=el('button','',w);b.type='button';
@@ -357,7 +387,7 @@ $('addform').onsubmit=async e=>{
  try{
   const r=await call('save',{name:st.name,code:st.code,levels,cond});
   if(r.error==='login'){keep('');gate()}else if(r.error)throw r.error;
-  else{$('msg').textContent=`${st.name} ${r.had?'가격을 바꿨습니다':'추가했습니다'}.`+(cond&&r.cond===undefined?' 단, 특정 조건은 저장되지 않았습니다. 서버 코드를 먼저 바꿔 주세요.':'');$('nm').value=$('p1').value=$('p2').value='';load()}
+  else{$('done').textContent=`${st.name} ${r.had?'가격을 바꿨습니다':'추가했습니다'}.`+(cond&&r.cond===undefined?' 단, 특정 조건은 저장되지 않았습니다. 서버 코드를 먼저 바꿔 주세요.':'');$('msg').textContent='';$('nm').value=$('p1').value=$('p2').value='';closeForm();load()}
  }catch(c){$('msg').textContent=why(c)}
  $('save').disabled=false;
 };
